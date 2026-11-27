@@ -1,26 +1,24 @@
-From f42ce08d78766a22177afd0c7e4b73416bafede4 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Daniel Golle <daniel@makrotopia.org>
 Date: Thu, 26 Nov 2026 20:39:59 +0000
-Subject: [PATCH 3/5] media: dt-bindings: sun4i-a10-video-engine: Allow two
- IOMMUs
+Subject: [PATCH] media: dt-bindings: sun4i-a10-video-engine: Allow two IOMMUs
 
 The video decoder of the A733 reaches memory through two ports of the
-IOMMU. Allow a second entry in the iommus property.
+IOMMU, as the video engines of the H6 and H616 do. Take both entries of
+the iommus property on the A733 as well.
 
 Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 ---
- .../bindings/media/allwinner,sun4i-a10-video-engine.yaml       | 3 ++-
- 1 file changed, 2 insertions(+), 1 deletion(-)
+ .../bindings/media/allwinner,sun4i-a10-video-engine.yaml         | 1 +
+ 1 file changed, 1 insertion(+)
 
 --- a/Documentation/devicetree/bindings/media/allwinner,sun4i-a10-video-engine.yaml
 +++ b/Documentation/devicetree/bindings/media/allwinner,sun4i-a10-video-engine.yaml
-@@ -56,7 +56,8 @@ properties:
-     description: Phandle to the device SRAM
- 
-   iommus:
--    maxItems: 1
-+    minItems: 1
-+    maxItems: 2
- 
-   power-domains:
-     maxItems: 1
+@@ -101,6 +101,7 @@ allOf:
+             enum:
+               - allwinner,sun50i-h6-video-engine
+               - allwinner,sun50i-h616-video-engine
++              - allwinner,sun60i-a733-video-engine
+     then:
+       properties:
+         iommus:
