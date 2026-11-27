@@ -63,8 +63,36 @@ x98h_bcb_set() { # <misc> <command> <recovery>
 		count=1 conv=notrunc,fsync 2>/dev/null
 }
 
+x98h_booted_from_emmc() {
+	[ "$(cmdline_get_var root)" = PARTLABEL=userdata ]
+}
+
+x98h_board_dir() { # <file>
+	tar tf "$1" 2>/dev/null | grep -m 1 '^sysupgrade-.*/$'
+}
+
+x98h_emmc_image() { # <file>
+	[ "$(dd if="$1" bs=8 count=1 2>/dev/null)" = "ANDROID!" ] ||
+		[ -n "$(x98h_board_dir "$1")" ]
+}
+
+x98h_check_card_image() {
+	x98h_emmc_image "$1" && {
+		v "Booted from the microSD card: sysupgrade upgrades the card with the sdcard image"
+		v "Installing OpenWrt to the eMMC or restoring stock from a card boot is a manual step"
+		return 1
+	}
+
+	legacy_sdcard_check_image "$1"
+}
+
 x98h_check_image() {
 	local disk board_dir size
+
+	x98h_booted_from_emmc || {
+		x98h_check_card_image "$1"
+		return
+	}
 
 	disk="$(x98h_emmc_disk)" || {
 		v "Unable to find the eMMC holding the userdata partition"
@@ -79,7 +107,7 @@ x98h_check_image() {
 		return 0
 	fi
 
-	board_dir="$(tar tf "$1" 2>/dev/null | grep -m 1 '^sysupgrade-.*/$')"
+	board_dir="$(x98h_board_dir "$1")"
 	[ -n "$board_dir" ] || {
 		v "Image is neither a sysupgrade tar nor a stock boot image"
 		return 1
@@ -123,6 +151,11 @@ x98h_stock_restore() { # <file> <disk>
 x98h_do_upgrade() {
 	local disk
 
+	x98h_booted_from_emmc || {
+		legacy_sdcard_do_upgrade "$1"
+		return
+	}
+
 	disk="$(x98h_emmc_disk)" || return 1
 
 	if x98h_stock_image "$1" "$disk"; then
@@ -152,16 +185,18 @@ platform_copy_config() {
 
 	case "$(board_name)" in
 	amediatech,x98h)
-		[ -n "$X98H_STOCK_RESTORE" ] || emmc_copy_config
-		;;
-	*)
-		if export_partdevice partdev 1; then
-			mount -t vfat -o rw,noatime "/dev/$partdev" /mnt
-			cp -af "$UPGRADE_BACKUP" "/mnt/$BACKUP_FILE"
-			umount /mnt
-		fi
+		x98h_booted_from_emmc && {
+			[ -n "$X98H_STOCK_RESTORE" ] || emmc_copy_config
+			return
+		}
 		;;
 	esac
+
+	if export_partdevice partdev 1; then
+		mount -t vfat -o rw,noatime "/dev/$partdev" /mnt
+		cp -af "$UPGRADE_BACKUP" "/mnt/$BACKUP_FILE"
+		umount /mnt
+	fi
 }
 
 platform_do_upgrade() {
