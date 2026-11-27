@@ -36,8 +36,8 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  static const struct of_device_id cedrus_dt_match[] = {
  	{
  		.compatible = "allwinner,sun4i-a10-video-engine",
-@@ -698,6 +707,10 @@ static const struct of_device_id cedrus_
- 		.compatible = "allwinner,sun50i-h6-video-engine",
+@@ -702,6 +711,10 @@ static const struct of_device_id cedrus_
+ 		.compatible = "allwinner,sun50i-h616-video-engine",
  		.data = &sun50i_h6_cedrus_variant,
  	},
 +	{
