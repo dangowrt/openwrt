@@ -87,10 +87,13 @@ define Device/amediatech_x98h
   KERNEL_NAME := Image
   KERNEL := kernel-bin | mksunxiandroid | check-size 48m
   KERNEL_INITRAMFS := kernel-bin | mksunxiandroid | check-size 48m
-  IMAGES := boot_a.img userdata.img sysupgrade.bin
+  IMAGES := boot_a.img userdata.img sysupgrade.bin sdcard.img.gz
   IMAGE/boot_a.img := append-kernel
   IMAGE/userdata.img := append-rootfs | pad-to 64k | pad-extra 64k
   IMAGE/sysupgrade.bin := sysupgrade-tar | append-metadata
+  IMAGE/sdcard.img.gz := copy-file $$(KDIR)/$$(KERNEL_NAME) | lzma | \
+	fit lzma $$(KDIR)/image-$$(firstword $$(DEVICE_DTS)).dtb | \
+	sunxi-sdcard kernel=$$$$@ | append-metadata | gzip
 endef
 TARGET_DEVICES += amediatech_x98h
 
