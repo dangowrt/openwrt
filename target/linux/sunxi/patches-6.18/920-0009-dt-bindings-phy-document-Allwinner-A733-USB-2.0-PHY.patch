@@ -1,0 +1,25 @@
+From a901c4cf7fb51fa8e33d5ef7d692b87256661992 Mon Sep 17 00:00:00 2001
+From: Vinicius Pedrosa <vinicius.eduardo.pedrosa@gmail.com>
+Date: Mon, 16 Nov 2026 07:55:43 -0300
+Subject: [PATCH] dt-bindings: phy: document Allwinner A733 USB-2.0 PHY
+
+The Allwinner A733 USB 2.0 PHY uses the same configuration as the D1,
+so add its compatible with the D1 fallback. The A733-specific
+compatible lets the driver clear SIDDQ before releasing the PHY reset,
+without changing the PHY configuration.
+
+Signed-off-by: Vinicius Pedrosa <vinicius.eduardo.pedrosa@gmail.com>
+---
+ .../devicetree/bindings/phy/allwinner,sun50i-a64-usb-phy.yaml    | 1 +
+ 1 file changed, 1 insertion(+)
+
+--- a/Documentation/devicetree/bindings/phy/allwinner,sun50i-a64-usb-phy.yaml
++++ b/Documentation/devicetree/bindings/phy/allwinner,sun50i-a64-usb-phy.yaml
+@@ -23,6 +23,7 @@ properties:
+           - enum:
+               - allwinner,sun50i-a100-usb-phy
+               - allwinner,sun55i-a523-usb-phy
++              - allwinner,sun60i-a733-usb-phy
+           - const: allwinner,sun20i-d1-usb-phy
+ 
+   reg:

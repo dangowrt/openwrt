@@ -98,6 +98,53 @@ endef
 
 $(eval $(call KernelPackage,sun4i-emac))
 
+define KernelPackage/phy-sun60i-combophy
+  SUBMENU:=$(OTHER_MENU)
+  TITLE:=Allwinner A733 combo PHY support
+  DEPENDS:=@TARGET_sunxi_cortexa53
+  KCONFIG:=CONFIG_PHY_SUN60I_COMBOPHY
+  FILES:=$(LINUX_DIR)/drivers/phy/allwinner/phy-sun60i-combophy.ko
+  AUTOLOAD:=$(call AutoProbe,phy-sun60i-combophy)
+endef
+
+define KernelPackage/phy-sun60i-combophy/description
+  Cadence combo PHYs in the SerDes subsystem of the Allwinner A733,
+  which serve the PCIe host controller and the USB 3.1 controller.
+endef
+
+$(eval $(call KernelPackage,phy-sun60i-combophy))
+
+define KernelPackage/phy-sun60i-usb3-hs
+  SUBMENU:=$(OTHER_MENU)
+  TITLE:=Allwinner A733 USB 3.1 High-Speed PHY support
+  DEPENDS:=@TARGET_sunxi_cortexa53
+  KCONFIG:=CONFIG_PHY_SUN60I_USB3_HS
+  FILES:=$(LINUX_DIR)/drivers/phy/allwinner/phy-sun60i-usb3-hs.ko
+  AUTOLOAD:=$(call AutoProbe,phy-sun60i-usb3-hs)
+endef
+
+define KernelPackage/phy-sun60i-usb3-hs/description
+  High-Speed transceiver of the USB 3.1 controller in the Allwinner
+  A733.
+endef
+
+$(eval $(call KernelPackage,phy-sun60i-usb3-hs))
+
+define KernelPackage/pcie-sunxi
+  SUBMENU:=$(OTHER_MENU)
+  TITLE:=Allwinner A733 PCIe host controller support
+  DEPENDS:=@TARGET_sunxi_cortexa53 @PCI_SUPPORT +kmod-phy-sun60i-combophy
+  KCONFIG:=CONFIG_PCIE_SUNXI
+  FILES:=$(LINUX_DIR)/drivers/pci/controller/dwc/pcie-sunxi.ko
+  AUTOLOAD:=$(call AutoProbe,pcie-sunxi)
+endef
+
+define KernelPackage/pcie-sunxi/description
+  Synopsys DesignWare PCIe root complex of the Allwinner A733.
+endef
+
+$(eval $(call KernelPackage,pcie-sunxi))
+
 define KernelPackage/sound-soc-sunxi
   TITLE:=AllWinner built-in SoC sound support
   KCONFIG:=CONFIG_SND_SUN4I_CODEC
@@ -143,6 +190,21 @@ define KernelPackage/phy-sun6i-mipi-dphy/description
 endef
 
 $(eval $(call KernelPackage,phy-sun6i-mipi-dphy))
+
+define KernelPackage/sound-soc-sunxi-i2s
+  TITLE:=Allwinner I2S support
+  KCONFIG:=CONFIG_SND_SUN4I_I2S
+  FILES:=$(LINUX_DIR)/sound/soc/sunxi/sun4i-i2s.ko
+  AUTOLOAD:=$(call AutoProbe,sun4i-i2s)
+  DEPENDS:=@TARGET_sunxi +kmod-sound-soc-core
+  $(call AddDepends/sound)
+endef
+
+define KernelPackage/sound-soc-sunxi-i2s/description
+  Kernel support for the I2S and PCM controllers of Allwinner SoCs
+endef
+
+$(eval $(call KernelPackage,sound-soc-sunxi-i2s))
 
 define KernelPackage/drm-sun4i
   SUBMENU:=$(VIDEO_MENU)
@@ -270,3 +332,23 @@ define KernelPackage/drm-sun8i-dw-hdmi/description
 endef
 
 $(eval $(call KernelPackage,drm-sun8i-dw-hdmi))
+
+define KernelPackage/video-sunxi-cedrus
+  TITLE:=Allwinner Cedrus video decoder support
+  DEPENDS:=@TARGET_sunxi +kmod-video-mem2mem +kmod-video-dma-contig
+  KCONFIG:= \
+	CONFIG_STAGING_MEDIA=y \
+	CONFIG_MEDIA_CONTROLLER_REQUEST_API=y \
+	CONFIG_VIDEO_SUNXI=y \
+	CONFIG_VIDEO_SUNXI_CEDRUS
+  FILES:=$(LINUX_DIR)/drivers/staging/media/sunxi/cedrus/sunxi-cedrus.ko
+  AUTOLOAD:=$(call AutoProbe,sunxi-cedrus)
+  $(call AddDepends/video)
+endef
+
+define KernelPackage/video-sunxi-cedrus/description
+  Stateless V4L2 decoder driver for the Allwinner video engine, which
+  decodes MPEG-2, H.264, HEVC and VP8 depending on the SoC.
+endef
+
+$(eval $(call KernelPackage,video-sunxi-cedrus))

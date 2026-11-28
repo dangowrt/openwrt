@@ -52,6 +52,11 @@ define Device/sun55i-t527
   $(Device/sun55i)
 endef
 
+define Device/sun60i-a733
+  SOC := sun60i-a733
+  $(Device/sun55i)
+endef
+
 define Device/friendlyarm_nanopi-neo-plus2
   DEVICE_VENDOR := FriendlyARM
   DEVICE_MODEL := NanoPi NEO Plus2
@@ -156,6 +161,17 @@ define Device/xunlong_orangepi-zero2w
   $(Device/sun50i-h618)
 endef
 TARGET_DEVICES += xunlong_orangepi-zero2w
+
+define Device/xunlong_orangepi-4-pro
+  DEVICE_VENDOR := Xunlong
+  DEVICE_MODEL := Orange Pi 4 Pro
+  DEVICE_PACKAGES := kmod-aic8800-sdio aic8800-firmware-d80-sdio \
+	aic8800-userconfig-d80 kmod-phy-sun60i-combophy \
+	kmod-phy-sun60i-usb3-hs kmod-rtc-hym8563 kmod-usb3 \
+	kmod-usb-dwc3-generic-plat wpad-basic-mbedtls
+  $(Device/sun60i-a733)
+endef
+TARGET_DEVICES += xunlong_orangepi-4-pro
 
 define Device/xunlong_orangepi-zero3
   DEVICE_VENDOR := Xunlong

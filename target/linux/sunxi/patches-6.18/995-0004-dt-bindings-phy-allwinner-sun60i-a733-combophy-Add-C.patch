@@ -1,0 +1,70 @@
+From 091255819a48c0f04afaacd02313a9db1b7404af Mon Sep 17 00:00:00 2001
+From: Daniel Golle <daniel@makrotopia.org>
+Date: Thu, 26 Nov 2026 21:27:52 +0000
+Subject: [PATCH 04/12] dt-bindings: phy: allwinner,sun60i-a733-combophy: Add
+ Combo PHY 0
+
+Combo PHY 0 of the A733 SerDes subsystem carries the SuperSpeed lanes
+of the USB 3.1 controller. Add its compatible; it takes PHY_TYPE_USB3
+as its cell. It comes up with the power domain of the USB 3.1
+controller switched off, so a power domain is required for Combo PHY 1
+only.
+
+Signed-off-by: Daniel Golle <daniel@makrotopia.org>
+---
+ .../phy/allwinner,sun60i-a733-combophy.yaml   | 25 +++++++++++++++----
+ 1 file changed, 20 insertions(+), 5 deletions(-)
+
+--- a/Documentation/devicetree/bindings/phy/allwinner,sun60i-a733-combophy.yaml
++++ b/Documentation/devicetree/bindings/phy/allwinner,sun60i-a733-combophy.yaml
+@@ -12,12 +12,16 @@ maintainers:
+   - Jernej Skrabec <jernej.skrabec@gmail.com>
+ 
+ description: |
+-  The Allwinner A733 (sun60i) SoC integrates a Cadence Combo PHY within its
+-  SerDes subsystem, supporting PCIe Gen3 (up to 8.0 GT/s).
++  The Allwinner A733 (sun60i) SoC integrates two Cadence Combo PHYs within
++  its SerDes subsystem. Combo PHY 0 has four lanes shared by USB 3.1 and
++  DisplayPort, Combo PHY 1 has one lane for PCIe Gen3 (up to 8.0 GT/s) or
++  USB 3.1.
+ 
+ properties:
+   compatible:
+-    const: allwinner,sun60i-a733-combophy1
++    enum:
++      - allwinner,sun60i-a733-combophy0
++      - allwinner,sun60i-a733-combophy1
+ 
+   reg:
+     maxItems: 1
+@@ -52,7 +56,9 @@ properties:
+ 
+   "#phy-cells":
+     const: 1
+-    description: PHY type (e.g. PHY_TYPE_PCIE from dt-bindings/phy/phy.h)
++    description:
++      PHY type from dt-bindings/phy/phy.h, PHY_TYPE_USB3 for Combo PHY 0
++      and PHY_TYPE_PCIE for Combo PHY 1
+ 
+ required:
+   - compatible
+@@ -61,9 +67,18 @@ required:
+   - clocks
+   - clock-names
+   - resets
+-  - power-domains
+   - "#phy-cells"
+ 
++allOf:
++  - if:
++      properties:
++        compatible:
++          contains:
++            const: allwinner,sun60i-a733-combophy1
++    then:
++      required:
++        - power-domains
++
+ additionalProperties: false
+ 
+ examples:

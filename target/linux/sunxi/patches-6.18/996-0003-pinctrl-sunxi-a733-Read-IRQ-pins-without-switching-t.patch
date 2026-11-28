@@ -1,0 +1,31 @@
+From 46da13024649171bb37eed123b8115923b3176d6 Mon Sep 17 00:00:00 2001
+From: Daniel Golle <daniel@makrotopia.org>
+Date: Fri, 27 Nov 2026 23:58:05 +0000
+Subject: [PATCH] pinctrl: sunxi: a733: Read IRQ pins without switching the mux
+
+With irq_read_needs_mux set, reading the level of a GPIO that is used
+as an interrupt switches the pin to input and then back to the fixed
+function 6, the interrupt function of the older SoCs. The interrupt
+function of the A733 is 14, so the first read leaves such a pin on an
+unrelated function and its interrupt never fires again. On the Orange
+Pi 4 Pro this makes the headphone jack detection miss every plug event.
+
+The A733 reports the pin level in the data register while the pin is
+muxed as an interrupt, so drop irq_read_needs_mux.
+
+Fixes: 0535bfbfa97b ("pinctrl: sunxi: add support for the Allwinner A733")
+Signed-off-by: Daniel Golle <daniel@makrotopia.org>
+---
+ drivers/pinctrl/sunxi/pinctrl-sun60i-a733.c | 1 -
+ 1 file changed, 1 deletion(-)
+
+--- a/drivers/pinctrl/sunxi/pinctrl-sun60i-a733.c
++++ b/drivers/pinctrl/sunxi/pinctrl-sun60i-a733.c
+@@ -26,7 +26,6 @@ static const unsigned int a733_irq_bank_
+ static struct sunxi_pinctrl_desc a733_pinctrl_data = {
+ 	.irq_banks = ARRAY_SIZE(a733_irq_bank_map),
+ 	.irq_bank_map = a733_irq_bank_map,
+-	.irq_read_needs_mux = true,
+ 	.io_bias_cfg_variant = BIAS_VOLTAGE_PIO_POW_AUTO,
+ };
+ 

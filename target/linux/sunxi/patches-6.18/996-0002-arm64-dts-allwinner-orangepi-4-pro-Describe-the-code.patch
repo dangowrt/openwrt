@@ -1,0 +1,82 @@
+From d8ae7ffe033f4f48c346755ce9d8b9738be71d28 Mon Sep 17 00:00:00 2001
+From: Daniel Golle <daniel@makrotopia.org>
+Date: Fri, 27 Nov 2026 22:51:20 +0000
+Subject: [PATCH] arm64: dts: allwinner: orangepi-4-pro: Describe the codec as
+ ES8389
+
+The analogue codec on the board is an Everest ES8389: its chip ID
+registers read 0x83 0x89, and the registers the ES8388 driver programs
+read back as 0xff, so the analogue outputs never got configured.
+
+Describe the codec as an ES8389 with its MCLK and supplies, and route
+the sound card to its HPOL/HPOR outputs and INPUT1/INPUT2 inputs.
+
+Signed-off-by: Daniel Golle <daniel@makrotopia.org>
+---
+ .../allwinner/sun60i-a733-orangepi-4-pro.dts  | 29 +++++++++----------
+ 1 file changed, 13 insertions(+), 16 deletions(-)
+
+--- a/arch/arm64/boot/dts/allwinner/sun60i-a733-orangepi-4-pro.dts
++++ b/arch/arm64/boot/dts/allwinner/sun60i-a733-orangepi-4-pro.dts
+@@ -80,7 +80,7 @@
+ 
+ 	sound {
+ 		compatible = "simple-audio-card";
+-		simple-audio-card,name = "ES8388";
++		simple-audio-card,name = "ES8389";
+ 		simple-audio-card,format = "i2s";
+ 		simple-audio-card,bitclock-master = <&sound_cpu>;
+ 		simple-audio-card,frame-master = <&sound_cpu>;
+@@ -93,23 +93,21 @@
+ 			"Microphone", "Onboard Microphone",
+ 			"Speaker", "Speaker";
+ 		simple-audio-card,routing =
+-			"Headphones", "LOUT1",
+-			"Headphones", "ROUT1",
+-			"Speaker Amp INL", "LOUT2",
+-			"Speaker Amp INR", "ROUT2",
++			"Headphones", "HPOL",
++			"Headphones", "HPOR",
++			"Speaker Amp INL", "HPOL",
++			"Speaker Amp INR", "HPOR",
+ 			"Speaker", "Speaker Amp OUTL",
+ 			"Speaker", "Speaker Amp OUTR",
+-			"LINPUT1", "Headset Microphone",
+-			"RINPUT1", "Headset Microphone",
+-			"LINPUT2", "Onboard Microphone",
+-			"RINPUT2", "Onboard Microphone";
++			"INPUT1", "Headset Microphone",
++			"INPUT2", "Onboard Microphone";
+ 
+ 		sound_cpu: simple-audio-card,cpu {
+ 			sound-dai = <&i2s4>;
+ 		};
+ 
+ 		simple-audio-card,codec {
+-			sound-dai = <&es8388>;
++			sound-dai = <&es8389>;
+ 		};
+ 	};
+ 
+@@ -208,16 +206,15 @@
+ 	pinctrl-0 = <&i2c7_pj_pins>;
+ 	status = "okay";
+ 
+-	es8388: audio-codec@10 {
+-		compatible = "everest,es8388", "everest,es8328";
++	es8389: audio-codec@10 {
++		compatible = "everest,es8389";
+ 		reg = <0x10>;
+ 		clocks = <&ccu CLK_I2SPCM4>;
++		clock-names = "mclk";
+ 		assigned-clocks = <&ccu CLK_I2SPCM4>;
+ 		assigned-clock-rates = <24576000>;
+-		AVDD-supply = <&reg_swout2>;
+-		DVDD-supply = <&reg_bldo4>;
+-		HPVDD-supply = <&reg_swout2>;
+-		PVDD-supply = <&reg_bldo4>;
++		vdda-supply = <&reg_swout2>;
++		vddd-supply = <&reg_bldo4>;
+ 		#sound-dai-cells = <0>;
+ 	};
+ };

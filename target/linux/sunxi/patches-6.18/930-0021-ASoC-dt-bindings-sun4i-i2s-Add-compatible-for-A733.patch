@@ -1,0 +1,26 @@
+From 224e0f6e5ce5d1c6a37cb7ea6630e07801888984 Mon Sep 17 00:00:00 2001
+From: Daniel Golle <daniel@makrotopia.org>
+Date: Thu, 26 Nov 2026 03:04:30 +0000
+Subject: [PATCH] ASoC: dt-bindings: sun4i-i2s: Add compatible for A733
+
+The I2S/PCM controllers of the Allwinner A733 use the register layout
+of the R329: sixteen slots, per-pin TX channel select and map registers
+from 0x34 and 0x44, the RX channel select at 0x64 and four byte-wide RX
+channel map registers from 0x68 to 0x74. Add a compatible for the A733
+with the R329 one as fallback.
+
+Signed-off-by: Daniel Golle <daniel@makrotopia.org>
+---
+ .../devicetree/bindings/sound/allwinner,sun4i-a10-i2s.yaml       | 1 +
+ 1 file changed, 1 insertion(+)
+
+--- a/Documentation/devicetree/bindings/sound/allwinner,sun4i-a10-i2s.yaml
++++ b/Documentation/devicetree/bindings/sound/allwinner,sun4i-a10-i2s.yaml
+@@ -36,6 +36,7 @@ properties:
+           - enum:
+               - allwinner,sun20i-d1-i2s
+               - allwinner,sun55i-a523-i2s
++              - allwinner,sun60i-a733-i2s
+           - const: allwinner,sun50i-r329-i2s
+ 
+   reg:
