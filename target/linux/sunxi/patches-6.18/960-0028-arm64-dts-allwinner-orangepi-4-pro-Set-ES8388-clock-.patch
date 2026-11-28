@@ -1,0 +1,27 @@
+From 01c92d59da0d4c8b87f4e7a5d9cb577474f6078d Mon Sep 17 00:00:00 2001
+From: Daniel Golle <daniel@makrotopia.org>
+Date: Thu, 26 Nov 2026 03:25:31 +0000
+Subject: [PATCH] arm64: dts: allwinner: orangepi-4-pro: Set ES8388 clock rate
+
+The sound card reads the rate of the codec clock when it is set up and
+hands it to the codec, which only accepts the master clock rates of its
+sample rate families. The I2S4 module clock is not at one of them
+before the first stream, so the card fails to register. Assign
+24.576 MHz to it.
+
+Signed-off-by: Daniel Golle <daniel@makrotopia.org>
+---
+ arch/arm64/boot/dts/allwinner/sun60i-a733-orangepi-4-pro.dts | 2 ++
+ 1 file changed, 2 insertions(+)
+
+--- a/arch/arm64/boot/dts/allwinner/sun60i-a733-orangepi-4-pro.dts
++++ b/arch/arm64/boot/dts/allwinner/sun60i-a733-orangepi-4-pro.dts
+@@ -191,6 +191,8 @@
+ 		compatible = "everest,es8388", "everest,es8328";
+ 		reg = <0x10>;
+ 		clocks = <&ccu CLK_I2SPCM4>;
++		assigned-clocks = <&ccu CLK_I2SPCM4>;
++		assigned-clock-rates = <24576000>;
+ 		AVDD-supply = <&reg_swout2>;
+ 		DVDD-supply = <&reg_bldo4>;
+ 		HPVDD-supply = <&reg_swout2>;

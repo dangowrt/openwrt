@@ -1,0 +1,27 @@
+From 3dd33c57f5001cde02e8d125971aa215ca67205b Mon Sep 17 00:00:00 2001
+From: Daniel Golle <daniel@makrotopia.org>
+Date: Thu, 26 Nov 2026 02:05:58 +0000
+Subject: [PATCH] net: stmmac: sun55i: Use the internal RGMII TX clock on A733
+
+The GMAC210 glue selects an external 125 MHz transmit clock for RGMII.
+The Orange Pi 4 Pro feeds no such clock into the SoC: the MAC counts
+transmitted frames, but nothing reaches the link partner. Select the
+clock the SoC generates internally, which is also what the vendor
+driver does unless a board asks for the external one.
+
+Signed-off-by: Daniel Golle <daniel@makrotopia.org>
+---
+ drivers/net/ethernet/stmicro/stmmac/dwmac-sun55i.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+--- a/drivers/net/ethernet/stmicro/stmmac/dwmac-sun55i.c
++++ b/drivers/net/ethernet/stmicro/stmmac/dwmac-sun55i.c
+@@ -290,7 +290,7 @@ static const struct sun55i_gmac_data sun
+ 	.etxdc_ext_mask = GENMASK(17, 16),
+ 	.txdly_step_ps = 180,
+ 	.rxdly_step_ps = 180,
+-	.etcs_rgmii = SYSCON_ETCS_EXT_GMII,
++	.etcs_rgmii = SYSCON_ETCS_INT_GMII,
+ 	.has_clk_gate = true,
+ };
+ 

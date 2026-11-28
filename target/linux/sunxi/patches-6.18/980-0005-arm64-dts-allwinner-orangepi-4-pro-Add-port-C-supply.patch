@@ -1,0 +1,24 @@
+From 83a40236981d78ed620978706e1f790da7d4d29d Mon Sep 17 00:00:00 2001
+From: Daniel Golle <daniel@makrotopia.org>
+Date: Thu, 26 Nov 2026 05:37:38 +0000
+Subject: [PATCH] arm64: dts: allwinner: orangepi-4-pro: Add port C supply
+
+Port C of the SoC is powered from CLDO5 at 1.8 V on this board. Name
+the supply so that the pin controller selects the matching I/O voltage
+mode for the bank, which carries the SPI flash and eMMC signals.
+
+Signed-off-by: Daniel Golle <daniel@makrotopia.org>
+---
+ arch/arm64/boot/dts/allwinner/sun60i-a733-orangepi-4-pro.dts | 1 +
+ 1 file changed, 1 insertion(+)
+
+--- a/arch/arm64/boot/dts/allwinner/sun60i-a733-orangepi-4-pro.dts
++++ b/arch/arm64/boot/dts/allwinner/sun60i-a733-orangepi-4-pro.dts
+@@ -254,6 +254,7 @@
+ };
+ 
+ &pio {
++	vcc-pc-supply = <&reg_cldo5>;
+ 	vcc-pd-supply = <&reg_bldo2>;
+ 	vcc-pe-supply = <&reg_bldo1>;
+ 	vcc-pf-supply = <&reg_swout2>;
