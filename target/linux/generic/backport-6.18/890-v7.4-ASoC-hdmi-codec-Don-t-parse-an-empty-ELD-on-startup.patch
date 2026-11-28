@@ -1,0 +1,43 @@
+From d0b9e91b87c9d243ee95992978b02cb7d3bfee01 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Micha=C5=82=20Kope=C4=87?= <michal@nozomi.space>
+Date: Sat, 3 Oct 2026 21:45:01 +0200
+Subject: [PATCH] ASoC: hdmi-codec: Don't parse an empty ELD on startup
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+A bridge's get_eld() returns an all-zero ELD when no sink is connected.
+hdmi_codec_startup() parses it unconditionally, so every open of a
+disconnected HDMI/DP PCM logs:
+
+  hdmi-audio-codec: HDMI: Unknown ELD version 0
+
+Skip parsing when the ELD is empty and clear the previously parsed
+copy instead. The ELD hw constraint already falls back to basic stereo
+rates for an empty ELD, so stream setup is unchanged. plugged_cb()
+likewise treats a parse failure as debug-only.
+
+Signed-off-by: Michał Kopeć <michal@nozomi.space>
+Link: https://patch.msgid.link/20261003194501.832558-5-michal@nozomi.space
+Signed-off-by: Mark Brown <broonie@kernel.org>
+---
+ sound/soc/codecs/hdmi-codec.c | 8 ++++++--
+ 1 file changed, 6 insertions(+), 2 deletions(-)
+
+--- a/sound/soc/codecs/hdmi-codec.c
++++ b/sound/soc/codecs/hdmi-codec.c
+@@ -475,8 +475,12 @@ static int hdmi_codec_startup(struct snd
+ 		if (ret)
+ 			goto err;
+ 
+-		snd_parse_eld(dai->dev, &hcp->eld_parsed,
+-			      hcp->eld, sizeof(hcp->eld));
++		/* An empty ELD means no sink is connected; nothing to parse. */
++		if (hcp->eld[0])
++			snd_parse_eld(dai->dev, &hcp->eld_parsed,
++				      hcp->eld, sizeof(hcp->eld));
++		else
++			memset(&hcp->eld_parsed, 0, sizeof(hcp->eld_parsed));
+ 
+ 		ret = snd_pcm_hw_constraint_eld(substream->runtime, hcp->eld);
+ 		if (ret)
