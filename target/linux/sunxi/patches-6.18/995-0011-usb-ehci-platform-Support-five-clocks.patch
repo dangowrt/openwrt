@@ -1,0 +1,26 @@
+From b58a8e2823afdf0f36a21d612a2b22029ed23d1a Mon Sep 17 00:00:00 2001
+From: Daniel Golle <daniel@makrotopia.org>
+Date: Thu, 26 Nov 2026 22:30:47 +0000
+Subject: [PATCH 11/12] usb: ehci-platform: Support five clocks
+
+The EHCI controllers of the Allwinner A733 need the gate of their
+memory bus bridge in addition to the four clocks they share with
+earlier SoCs. Raise the number of clocks the driver takes from the
+device tree to five.
+
+Signed-off-by: Daniel Golle <daniel@makrotopia.org>
+---
+ drivers/usb/host/ehci-platform.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+--- a/drivers/usb/host/ehci-platform.c
++++ b/drivers/usb/host/ehci-platform.c
+@@ -39,7 +39,7 @@
+ #include "ehci.h"
+ 
+ #define DRIVER_DESC "EHCI generic platform driver"
+-#define EHCI_MAX_CLKS 4
++#define EHCI_MAX_CLKS 5
+ #define hcd_to_ehci_priv(h) ((struct ehci_platform_priv *)hcd_to_ehci(h)->priv)
+ 
+ #define BCM_USB_FIFO_THRESHOLD	0x00800040

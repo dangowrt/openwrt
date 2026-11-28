@@ -1,0 +1,27 @@
+From 450c71fc32408efe61d4b20071b447dd4d828380 Mon Sep 17 00:00:00 2001
+From: Daniel Golle <daniel@makrotopia.org>
+Date: Thu, 26 Nov 2026 01:40:42 +0000
+Subject: [PATCH] arm64: dts: allwinner: orangepi-4-pro: Fix SD card detect
+ polarity
+
+The card detect switch of the microSD slot drives PF6 high while a card
+is inserted. With the line described as active low the MMC core sees an
+empty slot and never probes the card the board has just booted from.
+Describe the line as active high.
+
+Signed-off-by: Daniel Golle <daniel@makrotopia.org>
+---
+ arch/arm64/boot/dts/allwinner/sun60i-a733-orangepi-4-pro.dts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+--- a/arch/arm64/boot/dts/allwinner/sun60i-a733-orangepi-4-pro.dts
++++ b/arch/arm64/boot/dts/allwinner/sun60i-a733-orangepi-4-pro.dts
+@@ -98,7 +98,7 @@
+ 
+ &mmc0 {
+ 	bus-width = <4>;
+-	cd-gpios = <&pio 5 6 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>; /* PF6 */
++	cd-gpios = <&pio 5 6 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>; /* PF6 */
+ 	disable-wp;
+ 	no-1-8-v;
+ 	vmmc-supply = <&reg_swout2>;

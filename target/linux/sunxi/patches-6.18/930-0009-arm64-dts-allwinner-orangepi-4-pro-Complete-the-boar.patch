@@ -1,0 +1,276 @@
+From ddea3b12f2c5f7b1c929ebd2824dddab034e5a6e Mon Sep 17 00:00:00 2001
+From: Daniel Golle <daniel@makrotopia.org>
+Date: Wed, 25 Nov 2026 16:33:29 +0000
+Subject: [PATCH] arm64: dts: allwinner: orangepi-4-pro: Complete the board
+ description
+
+Describe the AXP318W rails as the V1.3.2 schematic draws them. DLDO1 is
+the 1.8 V eFuse supply and the microSD slot hangs off SWOUT2, so stop
+programming DLDO1 to 3.3 V as the card supply. DCDC2 is the 0.8 V
+system rail. The rails the SoC, the DRAM and the I/O banks need are
+kept on, with the voltage ranges of the schematic.
+
+Enable what the rails and the SoC nodes now allow: the status LED, the
+GPU, both USB 2.0 host ports and the M.2 PCIe slot with its PL3 power
+switch and PD22 reset.
+
+Signed-off-by: Daniel Golle <daniel@makrotopia.org>
+---
+ .../allwinner/sun60i-a733-orangepi-4-pro.dts  | 204 +++++++++++++++++-
+ 1 file changed, 199 insertions(+), 5 deletions(-)
+
+--- a/arch/arm64/boot/dts/allwinner/sun60i-a733-orangepi-4-pro.dts
++++ b/arch/arm64/boot/dts/allwinner/sun60i-a733-orangepi-4-pro.dts
+@@ -9,6 +9,7 @@
+ 
+ #include <dt-bindings/gpio/gpio.h>
+ #include <dt-bindings/interrupt-controller/irq.h>
++#include <dt-bindings/leds/common.h>
+ 
+ / {
+ 	model = "Xunlong OrangePi 4 Pro";
+@@ -22,6 +23,50 @@
+ 	chosen {
+ 		stdout-path = "serial0:115200n8";
+ 	};
++
++	leds {
++		compatible = "gpio-leds";
++
++		status-led {
++			function = LED_FUNCTION_STATUS;
++			gpios = <&pio 1 6 GPIO_ACTIVE_HIGH>; /* PB6 */
++			linux,default-trigger = "heartbeat";
++		};
++	};
++
++	reg_vcc5v: regulator-5v {
++		compatible = "regulator-fixed";
++		regulator-name = "vcc-5v";
++		regulator-min-microvolt = <5000000>;
++		regulator-max-microvolt = <5000000>;
++		regulator-always-on;
++	};
++
++	reg_vcc3v3_pcie: regulator-3v3-pcie {
++		compatible = "regulator-fixed";
++		regulator-name = "vcc3v3-pcie";
++		regulator-min-microvolt = <3300000>;
++		regulator-max-microvolt = <3300000>;
++		gpio = <&r_pio 0 3 GPIO_ACTIVE_HIGH>; /* PL3 */
++		enable-active-high;
++		vin-supply = <&reg_vcc5v>;
++	};
++};
++
++&combophy1 {
++	status = "okay";
++};
++
++&ehci0 {
++	status = "okay";
++};
++
++&ehci1 {
++	status = "okay";
++};
++
++&gpu {
++	status = "okay";
+ };
+ 
+ &hosc {
+@@ -56,12 +101,31 @@
+ 	cd-gpios = <&pio 5 6 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>; /* PF6 */
+ 	disable-wp;
+ 	no-1-8-v;
+-	vmmc-supply = <&reg_dldo1>;
++	vmmc-supply = <&reg_swout2>;
++	status = "okay";
++};
++
++&ohci0 {
++	status = "okay";
++};
++
++&ohci1 {
++	status = "okay";
++};
++
++&pcie {
++	reset-gpios = <&pio 3 22 GPIO_ACTIVE_LOW>; /* PD22 */
++	vpcie3v3-supply = <&reg_vcc3v3_pcie>;
+ 	status = "okay";
+ };
+ 
+ &pio {
++	vcc-pd-supply = <&reg_bldo2>;
++	vcc-pe-supply = <&reg_bldo1>;
++	vcc-pf-supply = <&reg_swout2>;
+ 	vcc-ph-supply = <&reg_swout2>;
++	vcc-pj-supply = <&reg_bldo2>;
++	vcc-pk-supply = <&reg_bldo1>;
+ };
+ 
+ &r_i2c0 {
+@@ -78,26 +142,156 @@
+ 		interrupt-controller;
+ 		#interrupt-cells = <1>;
+ 
++		aldo156in-supply = <&reg_vcc5v>;
++		dldoin-supply = <&reg_vcc5v>;
++		eldoin-supply = <&reg_dcdc9>;
++		ips-supply = <&reg_vcc5v>;
++		vin19-supply = <&reg_vcc5v>;
++		vin23-supply = <&reg_vcc5v>;
++		vin45-supply = <&reg_vcc5v>;
++		vin678-supply = <&reg_vcc5v>;
++
+ 		regulators {
++			reg_dcdc1: dcdc1 {
++				regulator-name = "vcc-3v3";
++				regulator-min-microvolt = <3300000>;
++				regulator-max-microvolt = <3300000>;
++				regulator-always-on;
++			};
++
+ 			reg_dcdc2: dcdc2 {
+-				regulator-name = "vdd-cpu";
++				regulator-name = "vdd-sys";
++				regulator-min-microvolt = <800000>;
++				regulator-max-microvolt = <800000>;
++				regulator-always-on;
++			};
++
++			reg_dcdc3: dcdc3 {
++				regulator-name = "vdd-cpub";
++				regulator-min-microvolt = <800000>;
++				regulator-max-microvolt = <1050000>;
++				regulator-always-on;
++			};
++
++			/* The GPU driver has no supply of its own to request. */
++			reg_dcdc4: dcdc4 {
++				regulator-name = "vdd-gpu";
++				regulator-min-microvolt = <800000>;
++				regulator-max-microvolt = <960000>;
++				regulator-always-on;
++			};
++
++			reg_dcdc5: dcdc5 {
++				regulator-name = "vdd-cpul";
++				regulator-min-microvolt = <800000>;
++				regulator-max-microvolt = <1000000>;
++				regulator-always-on;
++			};
++
++			reg_dcdc6: dcdc6 {
++				regulator-name = "vcc-vddq";
+ 				regulator-min-microvolt = <500000>;
+-				regulator-max-microvolt = <1400000>;
++				regulator-max-microvolt = <600000>;
+ 				regulator-always-on;
+ 			};
+ 
+-			reg_dldo1: dldo1 {
+-				regulator-name = "vcc-sd";
++			reg_dcdc7: dcdc7 {
++				regulator-name = "vcc-dram";
++				regulator-min-microvolt = <1050000>;
++				regulator-max-microvolt = <1120000>;
++				regulator-always-on;
++			};
++
++			reg_dcdc9: dcdc9 {
++				regulator-name = "eldo-input";
++				regulator-always-on;
++			};
++
++			reg_swout1: swout1 {
++				regulator-name = "vcc-3v3-dev";
++				regulator-always-on;
++			};
++
++			reg_swout2: swout2 {
++				regulator-name = "vcc-io";
++				regulator-always-on;
++			};
++
++			reg_aldo1: aldo1 {
++				regulator-name = "vcc-pl";
+ 				regulator-min-microvolt = <3300000>;
+ 				regulator-max-microvolt = <3300000>;
+ 				regulator-always-on;
+ 			};
++
++			reg_bldo1: bldo1 {
++				regulator-name = "vcc-1v8";
++				regulator-min-microvolt = <1800000>;
++				regulator-max-microvolt = <1800000>;
++				regulator-always-on;
++			};
++
++			reg_bldo2: bldo2 {
++				regulator-name = "vcc-pd-pj";
++				regulator-min-microvolt = <1800000>;
++				regulator-max-microvolt = <1800000>;
++				regulator-always-on;
++			};
++
++			reg_cldo1: cldo1 {
++				regulator-name = "vdd18-lpddr";
++				regulator-min-microvolt = <1800000>;
++				regulator-max-microvolt = <1800000>;
++				regulator-always-on;
++			};
++
++			reg_cldo3: cldo3 {
++				regulator-name = "vdd18-dram";
++				regulator-min-microvolt = <1800000>;
++				regulator-max-microvolt = <1800000>;
++				regulator-always-on;
++			};
++
++			reg_cldo5: cldo5 {
++				regulator-name = "vcc18-pc-pf";
++				regulator-min-microvolt = <1800000>;
++				regulator-max-microvolt = <1800000>;
++				regulator-always-on;
++			};
++
++			reg_dldo1: dldo1 {
++				regulator-name = "vcc-efuse";
++				regulator-min-microvolt = <1800000>;
++				regulator-max-microvolt = <1800000>;
++				regulator-always-on;
++			};
++
++			/* LPDDR5 VDD2L, raised to the VDD2H level by the firmware. */
++			reg_eldo1: eldo1 {
++				regulator-name = "vcc09-vdd2l";
++				regulator-always-on;
++			};
++
++			reg_eldo6: eldo6 {
++				regulator-name = "vdd-cpus";
++				regulator-min-microvolt = <800000>;
++				regulator-max-microvolt = <800000>;
++				regulator-always-on;
++			};
+ 		};
+ 	};
+ };
+ 
++&r_pio {
++	vcc-pm-supply = <&reg_cldo1>;
++};
++
+ &uart0 {
+ 	pinctrl-names = "default";
+ 	pinctrl-0 = <&uart0_pb_pins>;
+ 	status = "okay";
+ };
++
++&usbphy {
++	status = "okay";
++};

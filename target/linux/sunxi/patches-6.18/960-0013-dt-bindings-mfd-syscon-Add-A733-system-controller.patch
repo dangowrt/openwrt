@@ -1,0 +1,32 @@
+From c57e54c8f0abb4ea48856fe46a7b5bac8b4bb3bb Mon Sep 17 00:00:00 2001
+From: Daniel Golle <daniel@makrotopia.org>
+Date: Thu, 26 Nov 2026 02:20:32 +0000
+Subject: [PATCH] dt-bindings: mfd: syscon: Add A733 system controller
+
+The system control block of the Allwinner A733 holds, among others,
+the registers which select and calibrate the termination reference of
+the HDMI PHY. Add its compatible for the HDMI PHY to reach them.
+
+Signed-off-by: Daniel Golle <daniel@makrotopia.org>
+---
+ Documentation/devicetree/bindings/mfd/syscon.yaml | 2 ++
+ 1 file changed, 2 insertions(+)
+
+--- a/Documentation/devicetree/bindings/mfd/syscon.yaml
++++ b/Documentation/devicetree/bindings/mfd/syscon.yaml
+@@ -34,6 +34,7 @@ select:
+           - allwinner,sun8i-v3s-system-controller
+           - allwinner,sun50i-a64-system-controller
+           - allwinner,sun60i-a733-serdes-syscon
++          - allwinner,sun60i-a733-system-controller
+           - altr,l3regs
+           - altr,sdr-ctl
+           - amd,pensando-elba-syscon
+@@ -143,6 +144,7 @@ properties:
+           - allwinner,sun8i-v3s-system-controller
+           - allwinner,sun50i-a64-system-controller
+           - allwinner,sun60i-a733-serdes-syscon
++          - allwinner,sun60i-a733-system-controller
+           - altr,l3regs
+           - altr,sdr-ctl
+           - amd,pensando-elba-syscon

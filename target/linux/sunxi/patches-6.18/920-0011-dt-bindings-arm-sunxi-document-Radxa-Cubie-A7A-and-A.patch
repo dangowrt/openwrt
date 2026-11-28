@@ -1,0 +1,37 @@
+From 9e8a6ceca645f2d2c2247d75af3c4654fed65600 Mon Sep 17 00:00:00 2001
+From: Enzo Adriano <enzo.adriano.code@gmail.com>
+Date: Mon, 23 Nov 2026 12:42:25 -0500
+Subject: [PATCH] dt-bindings: arm: sunxi: document Radxa Cubie A7A and A7S
+
+Document the Radxa Cubie A7S and A7A with their Allwinner A733 SoC
+compatible. The accompanying A7S DTS uses the binding, and the A7A
+entry gives Andre Przywara's upcoming DTS the same SoC fallback.
+Radxa's Linux 5.15 A7A DTS already uses both compatible strings.
+
+Link: https://github.com/radxa/allwinner-device/blob/6d911d1582dcccdb5a4c38be8d3c1ee851019795/configs/cubie_a7a/linux-5.15/board.dts#L5-L9
+Reviewed-by: Alexander Sverdlin <alex@sverdlin.org>
+Acked-by: Krzysztof Kozlowski <krzysztof.kozlowski@oss.qualcomm.com>
+Signed-off-by: Enzo Adriano <enzo.adriano.code@gmail.com>
+---
+ Documentation/devicetree/bindings/arm/sunxi.yaml | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+--- a/Documentation/devicetree/bindings/arm/sunxi.yaml
++++ b/Documentation/devicetree/bindings/arm/sunxi.yaml
+@@ -850,6 +850,16 @@ properties:
+           - const: radxa,cubie-a5e
+           - const: allwinner,sun55i-a527
+ 
++      - description: Radxa Cubie A7A
++        items:
++          - const: radxa,cubie-a7a
++          - const: allwinner,sun60i-a733
++
++      - description: Radxa Cubie A7S
++        items:
++          - const: radxa,cubie-a7s
++          - const: allwinner,sun60i-a733
++
+       - description: Remix Mini PC
+         items:
+           - const: jide,remix-mini-pc
