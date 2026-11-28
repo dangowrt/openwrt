@@ -1,0 +1,28 @@
+From 89b3e9c812e4b7ef0358a1f2a3c24445c3efc0c7 Mon Sep 17 00:00:00 2001
+From: Daniel Golle <daniel@makrotopia.org>
+Date: Thu, 26 Nov 2026 05:37:03 +0000
+Subject: [PATCH] arm64: dts: allwinner: a733: Add MMC2 strobe and reset pins
+
+The eMMC interface has its data strobe on PC0 and its reset output on
+PC1, both as function 3 like the other MMC2 signals. Add them to the
+pin group so that the hardware reset and HS400 signals reach the
+device.
+
+Signed-off-by: Daniel Golle <daniel@makrotopia.org>
+---
+ arch/arm64/boot/dts/allwinner/sun60i-a733.dtsi | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+--- a/arch/arm64/boot/dts/allwinner/sun60i-a733.dtsi
++++ b/arch/arm64/boot/dts/allwinner/sun60i-a733.dtsi
+@@ -244,8 +244,8 @@
+ 			};
+ 
+ 			mmc2_pins: mmc2-pins {
+-				pins = "PC5", "PC6", "PC8", "PC9", "PC10", "PC11",
+-				       "PC13", "PC14", "PC15", "PC16";
++				pins = "PC0", "PC1", "PC5", "PC6", "PC8", "PC9",
++				       "PC10", "PC11", "PC13", "PC14", "PC15", "PC16";
+ 				function = "mmc2";
+ 				allwinner,pinmux = <3>;
+ 				drive-strength = <30>;
