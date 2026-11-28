@@ -1,0 +1,27 @@
+From 36925d8a3f689cb198baf2933107b3854fbe4278 Mon Sep 17 00:00:00 2001
+From: Daniel Golle <daniel@makrotopia.org>
+Date: Thu, 26 Nov 2026 03:14:12 +0000
+Subject: [PATCH] arm64: dts: allwinner: orangepi-4-pro: Fix oscillator rate
+
+The Orange Pi 4 Pro has a 26 MHz crystal: the DCXO strap field in the
+RTC block reads 2, and PLL_REF is programmed to turn 26 MHz into the
+24 MHz the other PLLs expect. With 24 MHz in the device tree PLL_REF
+computes to 22.15 MHz, which scales every clock derived from it, and
+consumers of the raw oscillator such as the HDMI PHY PLL run 8% fast.
+
+Signed-off-by: Daniel Golle <daniel@makrotopia.org>
+---
+ arch/arm64/boot/dts/allwinner/sun60i-a733-orangepi-4-pro.dts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+--- a/arch/arm64/boot/dts/allwinner/sun60i-a733-orangepi-4-pro.dts
++++ b/arch/arm64/boot/dts/allwinner/sun60i-a733-orangepi-4-pro.dts
+@@ -70,7 +70,7 @@
+ };
+ 
+ &hosc {
+-	clock-frequency = <24000000>;
++	clock-frequency = <26000000>;
+ };
+ 
+ &gmac0 {
