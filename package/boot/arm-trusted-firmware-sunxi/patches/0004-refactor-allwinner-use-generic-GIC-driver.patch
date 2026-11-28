@@ -1,12 +1,14 @@
-From 4f788f7dd4d3582d6a754af33b85696980363284 Mon Sep 17 00:00:00 2001
+From 6a2b0034d29cf6c25a9344db25c850b966b3788d Mon Sep 17 00:00:00 2001
 From: Jernej Skrabec <jernej.skrabec@gmail.com>
 Date: Mon, 27 Oct 2025 20:22:36 +0100
-Subject: [PATCH 3/8] refactor(allwinner): use generic GIC driver
+Subject: [PATCH] refactor(allwinner): use generic GIC driver
 
 Using generic GIC driver simplifies code a lot and also allows us to
 introduce GICv3 platform more easily later.
 
+Change-Id: I336ca34e6144d015b202d23b685b5d0a725f1e60
 Signed-off-by: Jernej Skrabec <jernej.skrabec@gmail.com>
+(cherry picked from commit 3aafad5d9c67607e2f05bdec1a427dd172187c74)
 ---
  plat/allwinner/common/allwinner-common-a53.mk |  7 ++--
  plat/allwinner/common/include/platform_def.h  |  3 ++
@@ -15,6 +17,8 @@ Signed-off-by: Jernej Skrabec <jernej.skrabec@gmail.com>
  plat/allwinner/common/sunxi_scpi_pm.c         | 41 ++++++++++---------
  5 files changed, 28 insertions(+), 44 deletions(-)
 
+diff --git a/plat/allwinner/common/allwinner-common-a53.mk b/plat/allwinner/common/allwinner-common-a53.mk
+index 6921762c2..e80864d7d 100644
 --- a/plat/allwinner/common/allwinner-common-a53.mk
 +++ b/plat/allwinner/common/allwinner-common-a53.mk
 @@ -4,11 +4,10 @@
@@ -32,6 +36,8 @@ Signed-off-by: Jernej Skrabec <jernej.skrabec@gmail.com>
  
  # Enable workarounds for Cortex-A53 errata. Allwinner uses at least r0p4.
  ERRATA_A53_835769		:=	1
+diff --git a/plat/allwinner/common/include/platform_def.h b/plat/allwinner/common/include/platform_def.h
+index c9d075ac8..24cc3e763 100644
 --- a/plat/allwinner/common/include/platform_def.h
 +++ b/plat/allwinner/common/include/platform_def.h
 @@ -81,4 +81,7 @@
@@ -42,6 +48,8 @@ Signed-off-by: Jernej Skrabec <jernej.skrabec@gmail.com>
 +#define PLAT_ARM_GICC_BASE		SUNXI_GICC_BASE
 +
  #endif /* PLATFORM_DEF_H */
+diff --git a/plat/allwinner/common/sunxi_bl31_setup.c b/plat/allwinner/common/sunxi_bl31_setup.c
+index 605ace5f8..835527170 100644
 --- a/plat/allwinner/common/sunxi_bl31_setup.c
 +++ b/plat/allwinner/common/sunxi_bl31_setup.c
 @@ -14,7 +14,6 @@
@@ -64,7 +72,7 @@ Signed-off-by: Jernej Skrabec <jernej.skrabec@gmail.com>
  /*
   * Try to find a DTB loaded in memory by previous stages.
   *
-@@ -149,12 +143,6 @@ void bl31_platform_setup(void)
+@@ -152,12 +146,6 @@ void bl31_platform_setup(void)
  		NOTICE("BL31: No DTB found.\n");
  	}
  
@@ -77,6 +85,8 @@ Signed-off-by: Jernej Skrabec <jernej.skrabec@gmail.com>
  	sunxi_security_setup();
  
  	/*
+diff --git a/plat/allwinner/common/sunxi_native_pm.c b/plat/allwinner/common/sunxi_native_pm.c
+index 28abd3c67..587b112af 100644
 --- a/plat/allwinner/common/sunxi_native_pm.c
 +++ b/plat/allwinner/common/sunxi_native_pm.c
 @@ -6,7 +6,6 @@
@@ -87,7 +97,7 @@ Signed-off-by: Jernej Skrabec <jernej.skrabec@gmail.com>
  #include <drivers/delay_timer.h>
  #include <lib/mmio.h>
  #include <lib/psci/psci.h>
-@@ -27,21 +26,15 @@ static int sunxi_pwr_domain_on(u_registe
+@@ -27,21 +26,15 @@ static int sunxi_pwr_domain_on(u_register_t mpidr)
  
  static void sunxi_pwr_domain_off(const psci_power_state_t *target_state)
  {
@@ -118,6 +128,8 @@ Signed-off-by: Jernej Skrabec <jernej.skrabec@gmail.com>
  	/* Reset the whole system when the watchdog times out */
  	mmio_write_32(SUNXI_WDOG0_CFG_REG, 1);
  	/* Enable the watchdog with the shortest timeout (0.5 seconds) */
+diff --git a/plat/allwinner/common/sunxi_scpi_pm.c b/plat/allwinner/common/sunxi_scpi_pm.c
+index 2341c09b4..9074a6a4e 100644
 --- a/plat/allwinner/common/sunxi_scpi_pm.c
 +++ b/plat/allwinner/common/sunxi_scpi_pm.c
 @@ -11,7 +11,7 @@
@@ -129,7 +141,7 @@ Signed-off-by: Jernej Skrabec <jernej.skrabec@gmail.com>
  #include <lib/mmio.h>
  #include <lib/psci/psci.h>
  
-@@ -74,9 +74,19 @@ static void sunxi_pwr_domain_off(const p
+@@ -74,9 +74,19 @@ static void sunxi_pwr_domain_off(const psci_power_state_t *target_state)
  	plat_local_state_t cluster_pwr_state = CLUSTER_PWR_STATE(target_state);
  	plat_local_state_t system_pwr_state  = SYSTEM_PWR_STATE(target_state);
  
@@ -152,7 +164,7 @@ Signed-off-by: Jernej Skrabec <jernej.skrabec@gmail.com>
  
  	scpi_set_css_power_state(read_mpidr(),
  				 cpu_pwr_state,
-@@ -86,21 +96,18 @@ static void sunxi_pwr_domain_off(const p
+@@ -86,21 +96,18 @@ static void sunxi_pwr_domain_off(const psci_power_state_t *target_state)
  
  static void sunxi_pwr_domain_on_finish(const psci_power_state_t *target_state)
  {
@@ -189,7 +201,7 @@ Signed-off-by: Jernej Skrabec <jernej.skrabec@gmail.com>
  	/* Send the system reset request to the SCP. */
  	ret = scpi_sys_power_state(scpi_system_reboot);
  	if (ret != SCP_OK) {
-@@ -128,8 +133,6 @@ static int sunxi_system_reset2(int is_ve
+@@ -128,8 +133,6 @@ static int sunxi_system_reset2(int is_vendor, int reset_type, u_register_t cooki
  	if (is_vendor || (reset_type != PSCI_RESET2_SYSTEM_WARM_RESET))
  		return PSCI_E_NOT_SUPPORTED;
  
@@ -198,7 +210,7 @@ Signed-off-by: Jernej Skrabec <jernej.skrabec@gmail.com>
  	/* Send the system reset request to the SCP. */
  	ret = scpi_sys_power_state(scpi_system_reset);
  	if (ret != SCP_OK) {
-@@ -190,9 +193,9 @@ static const plat_psci_ops_t sunxi_scpi_
+@@ -190,9 +193,9 @@ static const plat_psci_ops_t sunxi_scpi_psci_ops = {
  	.cpu_standby			= sunxi_cpu_standby,
  	.pwr_domain_on			= sunxi_pwr_domain_on,
  	.pwr_domain_off			= sunxi_pwr_domain_off,
@@ -210,3 +222,6 @@ Signed-off-by: Jernej Skrabec <jernej.skrabec@gmail.com>
  	.system_off			= sunxi_system_off,
  	.system_reset			= sunxi_system_reset,
  	.system_reset2			= sunxi_system_reset2,
+-- 
+2.56.1
+
