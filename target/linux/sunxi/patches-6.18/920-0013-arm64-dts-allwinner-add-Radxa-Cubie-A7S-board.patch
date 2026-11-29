@@ -47,7 +47,7 @@ Signed-off-by: Enzo Adriano <enzo.adriano.code@gmail.com>
 
 --- a/arch/arm64/boot/dts/allwinner/Makefile
 +++ b/arch/arm64/boot/dts/allwinner/Makefile
-@@ -59,3 +59,4 @@ dtb-$(CONFIG_ARCH_SUNXI) += sun55i-a527-
+@@ -60,3 +60,4 @@ dtb-$(CONFIG_ARCH_SUNXI) += sun55i-a527-
  dtb-$(CONFIG_ARCH_SUNXI) += sun55i-h728-x96qpro+.dtb
  dtb-$(CONFIG_ARCH_SUNXI) += sun55i-t527-avaota-a1.dtb
  dtb-$(CONFIG_ARCH_SUNXI) += sun55i-t527-orangepi-4a.dtb
