@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Daniel Golle <daniel@makrotopia.org>
+Date: Fri, 27 Nov 2026 21:45:39 +0000
+Subject: [PATCH] clk: sunxi-ng: h616: Let the SPDIF clock set the audio PLL
+ rate
+
+As on the H6, the SPDIF clock can't change the audio PLL rate, so it can
+only divide down the rate the PLL already runs at. That covers only one
+of the 44.1 kHz and 48 kHz sample rate families, and the other one is
+sent at the wrong rate.
+
+Propagate rate changes to the parent, like the audio codec clock does.
+
+Fixes: 88dde5e23da1 ("clk: sunxi-ng: Add support for the Allwinner H616 CCU")
+Signed-off-by: Daniel Golle <daniel@makrotopia.org>
+---
+ drivers/clk/sunxi-ng/ccu-sun50i-h616.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+--- a/drivers/clk/sunxi-ng/ccu-sun50i-h616.c
++++ b/drivers/clk/sunxi-ng/ccu-sun50i-h616.c
+@@ -520,7 +520,7 @@ static struct ccu_div spdif_clk = {
+ 		.hw.init	= CLK_HW_INIT_PARENTS("spdif",
+ 						      audio_parents,
+ 						      &ccu_div_ops,
+-						      0),
++						      CLK_SET_RATE_PARENT),
+ 	},
+ };
+ 
