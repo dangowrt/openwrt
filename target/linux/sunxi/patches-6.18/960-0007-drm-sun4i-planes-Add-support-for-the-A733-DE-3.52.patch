@@ -38,7 +38,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  #include <linux/device.h>
  #include <linux/io.h>
  #include <linux/module.h>
-@@ -80,11 +81,65 @@ static const struct sun50i_planes_quirks
+@@ -81,11 +82,65 @@ static const struct sun50i_planes_quirks
  	.init_mapping = sun50i_h616_planes_init_mapping,
  };
  
@@ -104,7 +104,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	{ }
  };
  MODULE_DEVICE_TABLE(of, sun50i_planes_of_table);
-@@ -148,6 +203,31 @@ sun50i_planes_setup(struct device *dev,
+@@ -165,6 +220,31 @@ sun50i_planes_setup(struct device *dev,
  	return drm_planes;
  }
  

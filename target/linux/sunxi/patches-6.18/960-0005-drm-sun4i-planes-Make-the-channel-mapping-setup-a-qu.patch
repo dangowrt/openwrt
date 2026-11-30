@@ -17,7 +17,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 
 --- a/drivers/gpu/drm/sun4i/sun50i_planes.c
 +++ b/drivers/gpu/drm/sun4i/sun50i_planes.c
-@@ -15,6 +15,48 @@
+@@ -16,6 +16,48 @@
  #include "sun8i_ui_layer.h"
  #include "sun8i_vi_layer.h"
  
@@ -66,7 +66,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  static const struct sun50i_planes_quirks sun50i_h616_planes_quirks = {
  	.def_map = {
  		{
-@@ -35,6 +77,7 @@ static const struct sun50i_planes_quirks
+@@ -36,6 +78,7 @@ static const struct sun50i_planes_quirks
  		.scaler_mask    = 0,
  		.scanline_yuv	= 4096,
  	},
@@ -74,7 +74,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  };
  
  static const struct of_device_id sun50i_planes_of_table[] = {
-@@ -105,38 +148,6 @@ sun50i_planes_setup(struct device *dev,
+@@ -122,38 +165,6 @@ sun50i_planes_setup(struct device *dev,
  	return drm_planes;
  }
  
@@ -113,7 +113,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  static const struct regmap_config sun50i_planes_regmap_config = {
  	.name		= "planes",
  	.reg_bits	= 32,
-@@ -193,7 +204,7 @@ static int sun50i_planes_probe(struct pl
+@@ -210,7 +221,7 @@ static int sun50i_planes_probe(struct pl
  	if (IS_ERR(planes->regs))
  		return PTR_ERR(planes->regs);
  

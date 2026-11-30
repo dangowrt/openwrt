@@ -16,7 +16,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 
 --- a/drivers/gpu/drm/sun4i/sun50i_planes.c
 +++ b/drivers/gpu/drm/sun4i/sun50i_planes.c
-@@ -111,6 +111,9 @@ static void sun60i_a733_planes_init_mapp
+@@ -112,6 +112,9 @@ static void sun60i_a733_planes_init_mapp
  				      SUNXI_DE352_URGENCY_DEPTH));
  }
  
@@ -26,7 +26,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  static const struct sun50i_planes_quirks sun60i_a733_planes_quirks = {
  	.def_map = {
  		{
-@@ -124,8 +127,10 @@ static const struct sun50i_planes_quirks
+@@ -125,8 +128,10 @@ static const struct sun50i_planes_quirks
  	},
  	.cfg = {
  		.de_type	= SUN8I_MIXER_DE33,

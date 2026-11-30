@@ -17,7 +17,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 
 --- a/drivers/gpu/drm/sun4i/sun50i_planes.c
 +++ b/drivers/gpu/drm/sun4i/sun50i_planes.c
-@@ -113,6 +113,7 @@ static void sun60i_a733_planes_init_mapp
+@@ -114,6 +114,7 @@ static void sun60i_a733_planes_init_mapp
  
  /* video channels 1 and 2 and all UI channels; video channel 0 has an ASU */
  #define SUN60I_A733_VSU8_CHANNELS	(BIT(1) | BIT(2) | GENMASK(9, 6))
@@ -25,7 +25,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
  static const struct sun50i_planes_quirks sun60i_a733_planes_quirks = {
  	.def_map = {
-@@ -132,6 +133,13 @@ static const struct sun50i_planes_quirks
+@@ -133,6 +134,13 @@ static const struct sun50i_planes_quirks
  		.scanline_rgb	= 2048,
  		.vsu8		= 1,
  	},
@@ -39,7 +39,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	.init_mapping = sun60i_a733_planes_init_mapping,
  	.has_tcon_mux = true,
  };
-@@ -181,9 +189,15 @@ sun50i_planes_setup(struct device *dev,
+@@ -196,9 +204,15 @@ sun50i_planes_setup(struct device *dev,
  
  	for (i = 0; i < map->num_ch; i++) {
  		unsigned int phy_ch = map->map[i];
@@ -55,7 +55,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  		if ((i == 0 && map->num_ch == 1) || i == 1)
  			type = DRM_PLANE_TYPE_PRIMARY;
  		else
-@@ -192,11 +206,11 @@ sun50i_planes_setup(struct device *dev,
+@@ -207,11 +221,11 @@ sun50i_planes_setup(struct device *dev,
  		if (phy_ch < UI_PLANE_OFFSET)
  			layer = sun8i_vi_layer_init_one(drm, type, planes->regs,
  							i, phy_ch, map->num_ch,
