@@ -1,0 +1,28 @@
+From 125da6f6ca38b6c833e124e7e2fa1b0811114258 Mon Sep 17 00:00:00 2001
+From: Maxime Ripard <mripard@kernel.org>
+Date: Tue, 31 Mar 2026 12:00:13 +0200
+Subject: [PATCH 2/6] dma: contiguous: Export dev_get_cma_area()
+
+The CMA dma-buf heap uses the dev_get_cma_area() function to retrieve
+the default contiguous area.
+
+Now that this function is no longer inlined, and since we want to turn
+the CMA heap into a module, let's export it.
+
+Signed-off-by: Maxime Ripard <mripard@kernel.org>
+Signed-off-by: Marek Szyprowski <m.szyprowski@samsung.com>
+Link: https://lore.kernel.org/r/20260331-dma-buf-heaps-as-modules-v4-4-e18fda504419@kernel.org
+---
+ kernel/dma/contiguous.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+--- a/kernel/dma/contiguous.c
++++ b/kernel/dma/contiguous.c
+@@ -107,6 +107,7 @@ struct cma *dev_get_cma_area(struct devi
+ 
+ 	return dma_contiguous_default_area;
+ }
++EXPORT_SYMBOL_GPL(dev_get_cma_area);
+ 
+ #ifdef CONFIG_DMA_NUMA_CMA
+ 

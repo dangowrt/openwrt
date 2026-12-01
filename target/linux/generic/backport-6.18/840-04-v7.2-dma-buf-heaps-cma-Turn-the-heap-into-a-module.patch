@@ -1,0 +1,43 @@
+From ea357cc0d6133bd9bf99ab7766c8d069922c4819 Mon Sep 17 00:00:00 2001
+From: Maxime Ripard <mripard@kernel.org>
+Date: Mon, 27 Apr 2026 12:04:58 +0200
+Subject: [PATCH 4/6] dma-buf: heaps: cma: Turn the heap into a module
+
+All the symbols used by the CMA heap are already exported, so turning it
+into a module is straightforward. We only need to add the usual MODULE_*
+macros, import the proper namespaces and change the Kconfig symbol to a
+tristate.
+
+This heap won't be able to unload though, since we're missing a lot of
+infrastructure to make it safe.
+
+Reviewed-by: T.J. Mercier <tjmercier@google.com>
+Acked-by: Andrew Davis <afd@ti.com>
+Signed-off-by: Maxime Ripard <mripard@kernel.org>
+Signed-off-by: Sumit Semwal <sumit.semwal@linaro.org>
+Link: https://patch.msgid.link/20260427-dma-buf-heaps-as-modules-v5-2-b6f5678feefc@kernel.org
+---
+ drivers/dma-buf/heaps/Kconfig    | 2 +-
+ drivers/dma-buf/heaps/cma_heap.c | 3 +++
+ 2 files changed, 4 insertions(+), 1 deletion(-)
+
+--- a/drivers/dma-buf/heaps/Kconfig
++++ b/drivers/dma-buf/heaps/Kconfig
+@@ -6,7 +6,7 @@ config DMABUF_HEAPS_SYSTEM
+ 	  is backed by pages from the buddy allocator. If in doubt, say Y.
+ 
+ config DMABUF_HEAPS_CMA
+-	bool "DMA-BUF CMA Heap"
++	tristate "DMA-BUF CMA Heap"
+ 	depends on DMABUF_HEAPS && DMA_CMA
+ 	help
+ 	  Choose this option to enable dma-buf CMA heap. This heap is backed
+--- a/drivers/dma-buf/heaps/cma_heap.c
++++ b/drivers/dma-buf/heaps/cma_heap.c
+@@ -425,3 +425,6 @@ static int __init add_default_cma_heap(v
+ }
+ module_init(add_default_cma_heap);
+ MODULE_DESCRIPTION("DMA-BUF CMA Heap");
++MODULE_LICENSE("GPL");
++MODULE_IMPORT_NS("DMA_BUF");
++MODULE_IMPORT_NS("DMA_BUF_HEAP");

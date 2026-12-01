@@ -1,0 +1,48 @@
+From 969683cbb7c7efea7610be24ad96812186b15a76 Mon Sep 17 00:00:00 2001
+From: Maxime Ripard <mripard@kernel.org>
+Date: Tue, 31 Mar 2026 12:00:14 +0200
+Subject: [PATCH 3/6] mm: cma: Export cma_alloc(), cma_release() and
+ cma_get_name()
+
+The CMA dma-buf heap uses cma_alloc() and cma_release() to allocate and
+free, respectively, its CMA buffers, and cma_get_name() to get the name
+of the heap instance it's going to create.
+
+However, these functions are not exported. Since we want to turn the CMA
+heap into a module, let's export them both.
+
+Reviewed-by: T.J. Mercier <tjmercier@google.com>
+Acked-by: David Hildenbrand (Arm) <david@kernel.org>
+Signed-off-by: Maxime Ripard <mripard@kernel.org>
+Signed-off-by: Marek Szyprowski <m.szyprowski@samsung.com>
+Link: https://lore.kernel.org/r/20260331-dma-buf-heaps-as-modules-v4-5-e18fda504419@kernel.org
+---
+ mm/cma.c | 3 +++
+ 1 file changed, 3 insertions(+)
+
+--- a/mm/cma.c
++++ b/mm/cma.c
+@@ -51,6 +51,7 @@ const char *cma_get_name(const struct cm
+ {
+ 	return cma->name;
+ }
++EXPORT_SYMBOL_GPL(cma_get_name);
+ 
+ static unsigned long cma_bitmap_aligned_mask(const struct cma *cma,
+ 					     unsigned int align_order)
+@@ -936,6 +937,7 @@ struct page *cma_alloc(struct cma *cma,
+ {
+ 	return __cma_alloc(cma, count, align, GFP_KERNEL | (no_warn ? __GFP_NOWARN : 0));
+ }
++EXPORT_SYMBOL_GPL(cma_alloc);
+ 
+ struct folio *cma_alloc_folio(struct cma *cma, int order, gfp_t gfp)
+ {
+@@ -1023,6 +1025,7 @@ bool cma_release(struct cma *cma, const
+ 
+ 	return true;
+ }
++EXPORT_SYMBOL_GPL(cma_release);
+ 
+ bool cma_free_folio(struct cma *cma, const struct folio *folio)
+ {
