@@ -82,6 +82,27 @@ endef
 $(eval $(call KernelPackage,dma-buf-heap-system))
 
 
+define KernelPackage/dma-buf-heap-cma
+  SUBMENU:=$(OTHER_MENU)
+  TITLE:=DMA-BUF CMA heap
+  DEPENDS:=video-support +kmod-dma-buf +kmod-dma-buf-heaps
+  KCONFIG:= \
+	CONFIG_DMABUF_HEAPS_CMA \
+	CONFIG_DMABUF_HEAPS_CMA_LEGACY=n
+  FILES:=$(LINUX_DIR)/drivers/dma-buf/heaps/cma_heap.ko
+  AUTOLOAD:=$(call AutoProbe,cma_heap)
+endef
+
+define KernelPackage/dma-buf-heap-cma/description
+  DMA-BUF heap backed by the default contiguous memory area, exposed as
+  /dev/dma_heap/default_cma_region. Camera and video applications use it
+  to allocate physically contiguous buffers on targets whose kernel
+  reserves such an area.
+endef
+
+$(eval $(call KernelPackage,dma-buf-heap-cma))
+
+
 define KernelPackage/eeprom-93cx6
   SUBMENU:=$(OTHER_MENU)
   TITLE:=EEPROM 93CX6 support
