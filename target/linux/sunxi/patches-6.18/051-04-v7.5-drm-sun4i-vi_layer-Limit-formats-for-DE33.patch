@@ -15,7 +15,7 @@ Signed-off-by: Jernej Skrabec <jernej.skrabec@gmail.com>
 
 --- a/drivers/gpu/drm/sun4i/sun8i_vi_layer.c
 +++ b/drivers/gpu/drm/sun4i/sun8i_vi_layer.c
-@@ -380,6 +380,33 @@ static const u32 sun8i_vi_layer_de3_form
+@@ -379,6 +379,33 @@ static const u32 sun8i_vi_layer_de3_form
  	DRM_FORMAT_YVU422,
  };
  
@@ -49,7 +49,7 @@ Signed-off-by: Jernej Skrabec <jernej.skrabec@gmail.com>
  static const uint64_t sun8i_layer_modifiers[] = {
  	DRM_FORMAT_MOD_LINEAR,
  	DRM_FORMAT_MOD_INVALID
-@@ -395,6 +422,7 @@ struct sun8i_layer *sun8i_vi_layer_init_
+@@ -394,6 +421,7 @@ struct sun8i_layer *sun8i_vi_layer_init_
  	u32 supported_encodings, supported_ranges;
  	unsigned int format_count;
  	struct sun8i_layer *layer;
@@ -57,7 +57,7 @@ Signed-off-by: Jernej Skrabec <jernej.skrabec@gmail.com>
  	const u32 *formats;
  	int ret;
  
-@@ -410,8 +438,18 @@ struct sun8i_layer *sun8i_vi_layer_init_
+@@ -409,8 +437,18 @@ struct sun8i_layer *sun8i_vi_layer_init_
  	layer->cfg = cfg;
  
  	if (layer->cfg->de_type >= SUN8I_MIXER_DE3) {
@@ -78,7 +78,7 @@ Signed-off-by: Jernej Skrabec <jernej.skrabec@gmail.com>
  	} else {
  		formats = sun8i_vi_layer_formats;
  		format_count = ARRAY_SIZE(sun8i_vi_layer_formats);
-@@ -443,22 +481,24 @@ struct sun8i_layer *sun8i_vi_layer_init_
+@@ -442,22 +480,24 @@ struct sun8i_layer *sun8i_vi_layer_init_
  		return ERR_PTR(ret);
  	}
  
