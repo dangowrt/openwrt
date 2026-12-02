@@ -67,6 +67,8 @@ $(eval $(call KernelPackage,dma-buf-heaps))
 define KernelPackage/dma-buf-heap-system
   SUBMENU:=$(OTHER_MENU)
   TITLE:=DMA-BUF system heap
+  HIDDEN:=1
+  DEFAULT:=m if ALL_KMODS
   DEPENDS:=video-support +kmod-dma-buf +kmod-dma-buf-heaps
   KCONFIG:=CONFIG_DMABUF_HEAPS_SYSTEM
   FILES:=$(LINUX_DIR)/drivers/dma-buf/heaps/system_heap.ko
