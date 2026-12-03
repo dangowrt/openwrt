@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Daniel Golle <daniel@makrotopia.org>
+Date: Thu, 3 Dec 2026 15:50:46 +0000
+Subject: [PATCH] drm/bridge: dw-hdmi-qp: Skip audio infoframe clear when off
+
+Closing the HDMI PCM after the bridge has been disabled, which PipeWire
+does once the sink idles after DPMS off, reaches
+dw_hdmi_qp_bridge_clear_audio_infoframe() through
+drm_atomic_helper_connector_hdmi_clear_audio_infoframe(). With the PHY
+powered off by atomic_disable, its access to PKTSCHED_PKT_EN takes a
+synchronous external abort on RK3588 and the closing task dies with
+interrupts disabled.
+
+Return early from the clear callback while tmds_char_rate is zero, the
+condition the other audio callbacks already test. The helper still
+drops the stored audio infoframe, so the next atomic_enable starts
+without it.
+
+Fixes: fd0141d1a8a2 ("drm/bridge: synopsys: Add audio support for dw-hdmi-qp")
+[ adapted to the shared hdmi_clear_infoframe bridge callback of Linux 6.18 ]
+
+Signed-off-by: Daniel Golle <daniel@makrotopia.org>
+---
+ drivers/gpu/drm/bridge/synopsys/dw-hdmi-qp.c | 3 +++
+ 1 file changed, 3 insertions(+)
+
+--- a/drivers/gpu/drm/bridge/synopsys/dw-hdmi-qp.c
++++ b/drivers/gpu/drm/bridge/synopsys/dw-hdmi-qp.c
+@@ -929,6 +929,9 @@ static int dw_hdmi_qp_bridge_clear_infof
+ 		break;
+ 
+ 	case HDMI_INFOFRAME_TYPE_AUDIO:
++		if (!hdmi->tmds_char_rate)
++			break;
++
+ 		dw_hdmi_qp_mod(hdmi, 0,
+ 			       PKTSCHED_ACR_TX_EN |
+ 			       PKTSCHED_AUDS_TX_EN |
