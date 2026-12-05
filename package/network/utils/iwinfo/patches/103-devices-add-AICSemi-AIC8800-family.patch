@@ -1,0 +1,59 @@
+From 315b38a7230bcba7ed893e3cdb305991bb3bac49 Mon Sep 17 00:00:00 2001
+From: Daniel Golle <daniel@makrotopia.org>
+Date: Fri, 27 Nov 2026 15:54:15 +0000
+Subject: [PATCH 103/103] devices: add AICSemi AIC8800 family
+
+Add the SDIO and USB IDs of the chips supported by the AICSemi aic8800
+driver (https://github.com/radxa-pkg/aic8800), named as the driver
+names them. The wiphy of an SDIO chip belongs to function 1, so the
+SDIO entries carry the function 1 IDs. Several USB chips enumerate
+with a boot ID until their firmware runs, and the USB entries carry
+the IDs the wireless driver binds to.
+
+Signed-off-by: Daniel Golle <daniel@makrotopia.org>
+---
+ devices.txt | 26 ++++++++++++++++++++++++++
+ 1 file changed, 26 insertions(+)
+
+--- a/devices.txt
++++ b/devices.txt
+@@ -202,6 +202,16 @@
+ 0x14e4 0xaa52 0x14e4 0xaa52    0      0  "Broadcom" "BCM43602"
+ 0x02d0 0xa9a6 0x0000 0x0000    0      0  "Cypress"  "CYW43455"
+ 0x02d0 0x4345 0x0000 0x0000    0      0  "Cypress"  "CYW43455"
++0x5449 0x0145 0x0000 0x0000    0      0  "AICSemi"  "AIC8801"
++0xc8a1 0xc08d 0x0000 0x0000    0      0  "AICSemi"  "AIC8800DC"
++0xc8a1 0x0082 0x0000 0x0000    0      0  "AICSemi"  "AIC8800D80"
++0xc8a1 0x9081 0x0000 0x0000    0      0  "AICSemi"  "AIC8800D80N"
++0xc8a1 0x9082 0x0000 0x0000    0      0  "AICSemi"  "AIC8800D80LN"
++0xc8a1 0x9083 0x0000 0x0000    0      0  "AICSemi"  "AIC8800D80WN"
++0xc8a1 0x9084 0x0000 0x0000    0      0  "AICSemi"  "AIC8800D40N"
++0xc8a1 0x9085 0x0000 0x0000    0      0  "AICSemi"  "AIC8800D40LN"
++0xc8a1 0x9086 0x0000 0x0000    0      0  "AICSemi"  "AIC8800D40WN"
++0xc8a1 0x2082 0x0000 0x0000    0      0  "AICSemi"  "AIC8800D80X2"
+ 0x1ae9 0x0310 0x1ae9 0x0000    0      0  "Wilocity" "Wil6210"
+ 
+ # USB devices
+@@ -265,6 +275,22 @@
+ 0x0000 0x0000 0x0bda 0x8912    0      0  "Realtek" "RTL8912AU/RTL8922AU"
+ 0x0000 0x0000 0x37ad 0x0104    0      0  "TP-Link" "TBE400U"
+ 0x0000 0x0000 0x37ad 0x0106    0      0  "TP-Link" "Archer TBE400U Plus"
++# aic8800_fdrv/aicwf_usb.c
++0x0000 0x0000 0xa69c 0x8801    0      0  "AICSemi" "AIC8801"
++0x0000 0x0000 0xa69c 0x8d81    0      0  "AICSemi" "AIC8800D81"
++0x0000 0x0000 0xa69c 0x8d41    0      0  "AICSemi" "AIC8800D41"
++0x0000 0x0000 0xa69c 0x88dc    0      0  "AICSemi" "AIC8800DC"
++0x0000 0x0000 0xa69c 0x88dd    0      0  "AICSemi" "AIC8800DW"
++0x0000 0x0000 0x368b 0x8d91    0      0  "AICSemi" "AIC8800D81X2"
++0x0000 0x0000 0x368b 0x8d99    0      0  "AICSemi" "AIC8800D89X2"
++0x0000 0x0000 0x368b 0x8d45    0      0  "AICSemi" "AIC8800D80N"
++0x0000 0x0000 0x368b 0x8d46    0      0  "AICSemi" "AIC8800D80LN"
++0x0000 0x0000 0x368b 0x8d47    0      0  "AICSemi" "AIC8800D80WN"
++0x0000 0x0000 0x368b 0x8d48    0      0  "AICSemi" "AIC8800D40N"
++0x0000 0x0000 0x368b 0x8d49    0      0  "AICSemi" "AIC8800D40LN"
++0x0000 0x0000 0x368b 0x8d4a    0      0  "AICSemi" "AIC8800D40WN"
++0x0000 0x0000 0x368b 0x8871    0      0  "AICSemi" "AIC8800DLN"
++0x0000 0x0000 0x368b 0x8870    0      0  "AICSemi" "AIC8800DWN"
+ 
+ # FDT compatible strings
+ # "compatible" | txpower offset | frequency offset | ...

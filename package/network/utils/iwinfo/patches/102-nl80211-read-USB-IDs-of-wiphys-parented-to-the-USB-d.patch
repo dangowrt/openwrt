@@ -1,0 +1,35 @@
+From 6cbe2ec1b3442d6c9e6696597d8f0f35e2fe3374 Mon Sep 17 00:00:00 2001
+From: Daniel Golle <daniel@makrotopia.org>
+Date: Fri, 27 Nov 2026 15:54:15 +0000
+Subject: [PATCH 102/103] nl80211: read USB IDs of wiphys parented to the USB
+ device
+
+The USB vendor and product IDs are read from the parent of the wiphy's
+device, which is the USB device when a driver parents the wiphy to its
+USB interface, as rtw88 and rtl8xxxu do. brcmfmac and the AICSemi
+AIC8800 driver parent the wiphy to the USB device itself, whose parent
+is a hub, so the IDs of that hub are reported, e.g. 1d6b:0002.
+
+Read idVendor and idProduct of the wiphy's device as well. A USB
+interface carries neither attribute, so the lookup through the parent
+stays in effect for drivers that use the interface.
+
+Fixes: 14f864eb72f5 ("nl80211: add ability to describe USB devices")
+Signed-off-by: Daniel Golle <daniel@makrotopia.org>
+---
+ iwinfo_nl80211.c | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+--- a/iwinfo_nl80211.c
++++ b/iwinfo_nl80211.c
+@@ -3764,7 +3764,9 @@ static int nl80211_get_hardware_id(const
+ 		{ "subsystem_vendor", &id->subsystem_vendor_id },
+ 		{ "subsystem_device", &id->subsystem_device_id },
+ 		{ "../idVendor", &id->subsystem_vendor_id },
+-		{ "../idProduct", &id->subsystem_device_id }
++		{ "../idProduct", &id->subsystem_device_id },
++		{ "idVendor", &id->subsystem_vendor_id },
++		{ "idProduct", &id->subsystem_device_id }
+ 	};
+ 
+ 	memset(id, 0, sizeof(*id));
