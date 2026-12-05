@@ -1,0 +1,51 @@
+From 926873a88df76e9e115c1113b7919c9862868904 Mon Sep 17 00:00:00 2001
+From: Daniel Golle <daniel@makrotopia.org>
+Date: Fri, 27 Nov 2026 16:21:33 +0000
+Subject: [PATCH 101/103] nl80211: look up the interface name of a phy by its
+ ifindex
+
+nl80211_phy2ifname() copies the name of the /sys/class/net entry it
+selects into a buffer of IFNAMSIZ bytes. A directory entry name is not
+bounded by IFNAMSIZ, and GCC 15 reports the copy as a possible
+truncation (-Wstringop-truncation).
+
+Keep only the ifindex in the loop and resolve it with if_indextoname()
+afterwards, which returns the name the kernel uses for that interface
+and always fits IFNAMSIZ.
+
+Fixes: 8ae758db5295 ("Initial commit")
+Signed-off-by: Daniel Golle <daniel@makrotopia.org>
+---
+ iwinfo_nl80211.c | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+--- a/iwinfo_nl80211.c
++++ b/iwinfo_nl80211.c
+@@ -829,8 +829,6 @@ static char * nl80211_phy2ifname(const c
+ 	if (phyidx < 0)
+ 		return NULL;
+ 
+-	memset(nif, 0, sizeof(nif));
+-
+ 	if ((d = opendir("/sys/class/net")) != NULL)
+ 	{
+ 		while ((e = readdir(d)) != NULL)
+@@ -856,14 +854,16 @@ static char * nl80211_phy2ifname(const c
+ 			{
+ 				ifidx = cifidx;
+ 				lmode = clmode;
+-				strncpy(nif, e->d_name, sizeof(nif) - 1);
+ 			}
+ 		}
+ 
+ 		closedir(d);
+ 	}
+ 
+-	return nif[0] ? nif : NULL;
++	if (ifidx < 0 || !if_indextoname(ifidx, nif))
++		return NULL;
++
++	return nif;
+ }
+ 
+ static int nl80211_get_mode_cb(struct nl_msg *msg, void *arg)
