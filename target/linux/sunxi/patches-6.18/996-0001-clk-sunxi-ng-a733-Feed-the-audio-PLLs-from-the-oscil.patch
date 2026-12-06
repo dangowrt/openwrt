@@ -91,7 +91,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	},
  };
  
-@@ -2359,6 +2367,7 @@ static const u32 pll_regs[] = {
+@@ -2367,6 +2375,7 @@ static const u32 pll_regs[] = {
  
  static int sun60i_a733_ccu_probe(struct platform_device *pdev)
  {
@@ -99,7 +99,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	void __iomem *reg;
  	int i, ret;
  	u32 val;
-@@ -2367,6 +2376,17 @@ static int sun60i_a733_ccu_probe(struct
+@@ -2375,6 +2384,17 @@ static int sun60i_a733_ccu_probe(struct
  	if (IS_ERR(reg))
  		return PTR_ERR(reg);
  

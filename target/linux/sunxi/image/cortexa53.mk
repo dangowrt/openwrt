@@ -165,7 +165,7 @@ TARGET_DEVICES += xunlong_orangepi-zero2w
 define Device/xunlong_orangepi-4-pro
   DEVICE_VENDOR := Xunlong
   DEVICE_MODEL := Orange Pi 4 Pro
-  DEVICE_PACKAGES := kmod-phy-sun60i-combophy kmod-phy-sun60i-usb3-hs \
+  DEVICE_PACKAGES := kmod-phy-sun60i-combophy kmod-phy-sun60i-u2phy \
 	kmod-rtc-hym8563 kmod-usb3 kmod-usb-dwc3-generic-plat
   $(Device/sun60i-a733)
 endef

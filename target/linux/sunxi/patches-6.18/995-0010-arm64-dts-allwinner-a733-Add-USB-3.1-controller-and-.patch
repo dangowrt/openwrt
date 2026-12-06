@@ -1,44 +1,49 @@
-From 6e635138460438e59fb1c8621194a3df91e41212 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Daniel Golle <daniel@makrotopia.org>
-Date: Thu, 26 Nov 2026 21:28:04 +0000
-Subject: [PATCH 08/12] arm64: dts: allwinner: a733: Add USB 3.1 controller and
- PHYs
+Date: Sun, 6 Dec 2026 12:44:35 +0000
+Subject: [PATCH] arm64: dts: allwinner: a733: Add USB 3.1 controller and PHYs
 
-Add the DesignWare USB 3.1 controller of the SerDes subsystem, its
-High-Speed PHY and Combo PHY 0, which carries its SuperSpeed lanes.
-The DWC3 quirks are those of the BSP device tree. The speed is limited
-to 5 Gbit/s: at 10 Gbit/s the controller needs its inverted sync header
-setting, which the DWC3 driver cannot apply.
-
-Signed-off-by: Daniel Golle <daniel@makrotopia.org>
+Add the DesignWare USB 3.1 controller of the SerDes subsystem, its USB
+2.0 PHY and Combo PHY 0, which carries its SuperSpeed lanes, as
+described by the allwinner,sun60i-a733-dwc3, -u2phy and -combophy0
+bindings. The DWC3 quirks are those of the BSP device tree. The speed
+is limited to 5 Gbit/s: at 10 Gbit/s the controller needs its inverted
+sync header setting, which the DWC3 driver cannot apply.
 ---
- .../arm64/boot/dts/allwinner/sun60i-a733.dtsi | 57 +++++++++++++++++++
- 1 file changed, 57 insertions(+)
+ .../arm64/boot/dts/allwinner/sun60i-a733.dtsi | 61 +++++++++++++++++++
+ 1 file changed, 61 insertions(+)
 
 --- a/arch/arm64/boot/dts/allwinner/sun60i-a733.dtsi
 +++ b/arch/arm64/boot/dts/allwinner/sun60i-a733.dtsi
-@@ -1036,12 +1036,69 @@
+@@ -1036,12 +1036,73 @@
  			};
  		};
  
-+		usb3: usb@6a00000 {
++		dwc3: usb@6a00000 {
 +			compatible = "allwinner,sun60i-a733-dwc3";
 +			reg = <0x06a00000 0x100000>;
 +			interrupts = <GIC_SPI 155 IRQ_TYPE_LEVEL_HIGH 0>;
-+			clocks = <&usb3_hs_phy>,
++			clocks = <&ccu CLK_BUS_USB2>,
 +				 <&ccu CLK_USB2_MF>,
-+				 <&ccu CLK_USB2_U2_REF>,
 +				 <&ccu CLK_USB2_SUSPEND>,
++				 <&ccu CLK_AHB_USB_SYS>,
++				 <&ccu CLK_USB2_U3_UTMI>,
++				 <&ccu CLK_USB2_U2_PIPE>,
++				 <&ccu CLK_USB2_SYS>,
 +				 <&ccu CLK_MBUS_MSI_LITE2>;
-+			clock-names = "bus", "mf", "ref", "suspend", "mbus";
-+			assigned-clocks = <&ccu CLK_USB2_SUSPEND>;
-+			assigned-clock-parents = <&ccu CLK_SYS_24M>;
-+			assigned-clock-rates = <24000000>;
++			clock-names = "bus_early", "ref", "suspend",
++				      "ahb", "utmi", "pipe", "sys", "mbus";
++			assigned-clocks = <&ccu CLK_USB2_SUSPEND>,
++					  <&ccu CLK_USB2_MF>;
++			assigned-clock-parents = <&ccu CLK_SYS_24M>,
++						 <&ccu CLK_SYS_24M>;
++			assigned-clock-rates = <24000000>, <24000000>;
 +			resets = <&ccu RST_BUS_USB2>;
 +			power-domains = <&pck600 PD_USB2>;
-+			phys = <&usb3_hs_phy>, <&combophy0 PHY_TYPE_USB3>;
++			phys = <&u2phy>, <&combophy0 PHY_TYPE_USB3>;
 +			phy-names = "usb2-phy", "usb3-phy";
 +			maximum-speed = "super-speed";
++			phy_type = "utmi";
 +			snps,dis_enblslpm_quirk;
 +			snps,dis-u1-entry-quirk;
 +			snps,dis-u2-entry-quirk;
@@ -47,17 +52,13 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 +			status = "disabled";
 +		};
 +
-+		usb3_hs_phy: phy@6b00000 {
-+			compatible = "allwinner,sun60i-a733-usb3-hs-phy";
++		u2phy: phy@6b00000 {
++			compatible = "allwinner,sun60i-a733-u2phy";
 +			reg = <0x06b00000 0x800>;
-+			clocks = <&ccu CLK_AHB_SERDES>,
-+				 <&ccu CLK_MBUS_SERDES>,
-+				 <&ccu CLK_USB2_U2_REF>;
-+			clock-names = "ahb", "mbus", "ref";
-+			resets = <&ccu RST_BUS_SERDES>;
-+			#clock-cells = <0>;
++			clocks = <&ccu CLK_BUS_OTG>, <&ccu CLK_AHB_USB_SYS>;
++			clock-names = "bus", "ahb";
++			resets = <&ccu RST_BUS_OTG>;
 +			#phy-cells = <0>;
-+			allwinner,serdes-syscon = <&serdes>;
 +			status = "disabled";
 +		};
 +
@@ -79,6 +80,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 +			assigned-clock-parents = <&ccu CLK_PLL_PERIPH0_600M>;
 +			assigned-clock-rates = <100000000>;
 +			resets = <&ccu RST_BUS_SERDES>;
++			power-domains = <&pck600 PD_PCIE>;
 +			#phy-cells = <1>;
 +			allwinner,serdes-syscon = <&serdes>;
 +			status = "disabled";

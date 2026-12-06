@@ -1,0 +1,113 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Daniel Golle <daniel@makrotopia.org>
+Date: Sun, 6 Dec 2026 12:45:42 +0000
+Subject: [PATCH] phy: allwinner: sun60i-combophy: Hold the USB 3.1 bus gates
+
+The A733 DWC3 reads its ID register at probe through two bus gates in
+the SerDes top register block. With them closed the access hangs the
+bus, and they need the SerDes AHB and memory bus clocks behind them.
+Combo PHY 0 is the only USB 3.1 node with the SerDes syscon and those
+clocks, so it opens the gates from probe until unbind. It also releases
+the USB 2.0 PHY reset of the same register in its init, which the DWC3
+calls after the USB 2.0 PHY has cleared SIDDQ. This is an interim
+placement, the one of the posted A733 USB 3.0 series.
+---
+ drivers/phy/allwinner/phy-sun60i-combophy.c | 45 +++++++++++++++++++++
+ 1 file changed, 45 insertions(+)
+
+--- a/drivers/phy/allwinner/phy-sun60i-combophy.c
++++ b/drivers/phy/allwinner/phy-sun60i-combophy.c
+@@ -57,6 +57,9 @@
+ #define SERDES_USB3_PIPE_CLK_MAP_REG	0x6100
+ #define SERDES_USB3_PIPE_RXD_MAP_REG	0x6104
+ #define SERDES_USB3_PIPE_MAP		GENMASK(3, 0)
++#define SERDES_USB3_BGR_REG		0x0008
++#define SERDES_USB3_BUS_EN		(BIT(17) | BIT(16))
++#define SERDES_USB3_U2PHY_RST_N		BIT(4)
+ 
+ /* Combo PHY 1 top register offsets (within SerDes syscon) */
+ #define COMBOPHY_TOP_OFFSET		0x2000
+@@ -98,6 +101,7 @@ enum sun60i_combophy_clk_id {
+ struct sun60i_combophy_data {
+ 	const struct phy_ops *ops;
+ 	u32 phy_type;
++	bool holds_usb3_bus;
+ };
+ 
+ struct sun60i_combophy {
+@@ -403,6 +407,8 @@ static int sun60i_combophy0_exit(struct
+ {
+ 	struct sun60i_combophy *combophy = phy_get_drvdata(phy);
+ 
++	regmap_clear_bits(combophy->serdes, SERDES_USB3_BGR_REG,
++			  SERDES_USB3_U2PHY_RST_N);
+ 	regmap_clear_bits(combophy->serdes, COMBOPHY0_LINK_CTRL0_REG,
+ 			  COMBOPHY0_DP_LINK_RST_N | COMBOPHY0_PIPE_LINK_RST_N |
+ 			  COMBOPHY0_RST_N);
+@@ -434,6 +440,10 @@ static int sun60i_combophy0_init(struct
+ 	if (ret)
+ 		return ret;
+ 
++	/* The USB 2.0 PHY starts only if its SIDDQ is cleared before this. */
++	regmap_set_bits(combophy->serdes, SERDES_USB3_BGR_REG,
++			SERDES_USB3_U2PHY_RST_N);
++
+ 	regmap_clear_bits(combophy->serdes, COMBOPHY0_LINK_CTRL2_REG,
+ 			  COMBOPHY0_IDDQ_EN);
+ 	regmap_set_bits(combophy->serdes, COMBOPHY0_LINK_CTRL1_REG,
+@@ -490,6 +500,7 @@ static const struct phy_ops sun60i_combo
+ static const struct sun60i_combophy_data sun60i_combophy0_data = {
+ 	.ops		= &sun60i_combophy0_ops,
+ 	.phy_type	= PHY_TYPE_USB3,
++	.holds_usb3_bus	= true,
+ };
+ 
+ static const struct sun60i_combophy_data sun60i_combophy1_data = {
+@@ -513,6 +524,33 @@ static struct phy *sun60i_combophy_xlate
+ 	return combophy->phy;
+ }
+ 
++static void sun60i_combophy_usb3_bus_release(void *data)
++{
++	struct sun60i_combophy *combophy = data;
++
++	regmap_clear_bits(combophy->serdes, SERDES_USB3_BGR_REG,
++			  SERDES_USB3_BUS_EN);
++	sun60i_combophy_disable(combophy);
++}
++
++/* The DWC3 reads its ID register through these gates before phy_init(). */
++static int sun60i_combophy_usb3_bus_hold(struct sun60i_combophy *combophy)
++{
++	int ret;
++
++	ret = sun60i_combophy_enable(combophy);
++	if (ret)
++		return ret;
++
++	/* Opening only one of the two gates hangs the bus on the next access. */
++	regmap_set_bits(combophy->serdes, SERDES_USB3_BGR_REG,
++			SERDES_USB3_BUS_EN);
++
++	return devm_add_action_or_reset(combophy->dev,
++					sun60i_combophy_usb3_bus_release,
++					combophy);
++}
++
+ static int sun60i_combophy_probe(struct platform_device *pdev)
+ {
+ 	struct sun60i_combophy *combophy;
+@@ -556,6 +594,13 @@ static int sun60i_combophy_probe(struct
+ 	if (ret)
+ 		return ret;
+ 
++	if (combophy->data->holds_usb3_bus) {
++		ret = sun60i_combophy_usb3_bus_hold(combophy);
++		if (ret)
++			return dev_err_probe(dev, ret,
++					     "failed to open the USB 3.1 bus\n");
++	}
++
+ 	combophy->phy = devm_phy_create(dev, NULL, combophy->data->ops);
+ 	if (IS_ERR(combophy->phy))
+ 		return dev_err_probe(dev, PTR_ERR(combophy->phy),

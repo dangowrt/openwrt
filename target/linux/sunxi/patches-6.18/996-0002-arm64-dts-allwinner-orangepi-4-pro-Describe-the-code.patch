@@ -58,7 +58,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  		};
  	};
  
-@@ -208,16 +206,15 @@
+@@ -214,16 +212,15 @@
  	pinctrl-0 = <&i2c7_pj_pins>;
  	status = "okay";
  
