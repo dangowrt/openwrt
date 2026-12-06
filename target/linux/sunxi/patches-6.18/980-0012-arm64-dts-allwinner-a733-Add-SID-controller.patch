@@ -13,8 +13,8 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 
 --- a/arch/arm64/boot/dts/allwinner/sun60i-a733.dtsi
 +++ b/arch/arm64/boot/dts/allwinner/sun60i-a733.dtsi
-@@ -623,6 +623,18 @@
- 			reg = <0x03000000 0x1000>;
+@@ -625,6 +625,18 @@
+ 			ranges;
  		};
  
 +		sid: efuse@3006000 {
