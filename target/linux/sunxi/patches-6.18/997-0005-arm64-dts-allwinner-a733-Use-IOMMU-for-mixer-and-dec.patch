@@ -23,7 +23,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  		};
  
  		pio: pinctrl@2000000 {
-@@ -1049,6 +1050,7 @@
+@@ -966,6 +967,7 @@
  					 <&display_clocks CLK_MIXER0>;
  				clock-names = "bus", "mod";
  				resets = <&display_clocks RST_MIXER0>;

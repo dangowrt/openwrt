@@ -13,7 +13,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 
 --- a/arch/arm64/boot/dts/allwinner/sun60i-a733.dtsi
 +++ b/arch/arm64/boot/dts/allwinner/sun60i-a733.dtsi
-@@ -1047,6 +1047,13 @@
+@@ -1053,6 +1053,13 @@
  				function = "r_i2c0";
  				allwinner,pinmux = <2>;
  			};

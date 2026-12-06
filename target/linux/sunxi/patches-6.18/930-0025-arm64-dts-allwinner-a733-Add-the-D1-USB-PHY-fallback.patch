@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Daniel Golle <daniel@makrotopia.org>
+Date: Sun, 6 Dec 2026 11:38:20 +0000
+Subject: [PATCH] arm64: dts: allwinner: a733: Add the D1 USB PHY fallback
+
+The A733 USB PHY binding lists allwinner,sun20i-d1-usb-phy as fallback
+and takes the two PHY reference clocks only. The PHY control registers
+are reachable for USB1 with the OTG bus clock gated, and no board
+enables USB0. Describe the node in that form.
+---
+ arch/arm64/boot/dts/allwinner/sun60i-a733.dtsi | 9 ++++-----
+ 1 file changed, 4 insertions(+), 5 deletions(-)
+
+--- a/arch/arm64/boot/dts/allwinner/sun60i-a733.dtsi
++++ b/arch/arm64/boot/dts/allwinner/sun60i-a733.dtsi
+@@ -670,7 +670,8 @@
+ 		};
+ 
+ 		usbphy: phy@4100400 {
+-			compatible = "allwinner,sun60i-a733-usb-phy";
++			compatible = "allwinner,sun60i-a733-usb-phy",
++				     "allwinner,sun20i-d1-usb-phy";
+ 			reg = <0x04100400 0x100>,
+ 			      <0x04101800 0x100>,
+ 			      <0x04200800 0x100>;
+@@ -678,11 +679,9 @@
+ 				    "pmu0",
+ 				    "pmu1";
+ 			clocks = <&ccu CLK_USB01_REF>,
+-				 <&ccu CLK_USB01_REF>,
+-				 <&ccu CLK_BUS_OTG>;
++				 <&ccu CLK_USB01_REF>;
+ 			clock-names = "usb0_phy",
+-				      "usb1_phy",
+-				      "bus";
++				      "usb1_phy";
+ 			resets = <&ccu RST_USB_PHY0>,
+ 				 <&ccu RST_USB_PHY1>;
+ 			reset-names = "usb0_reset",

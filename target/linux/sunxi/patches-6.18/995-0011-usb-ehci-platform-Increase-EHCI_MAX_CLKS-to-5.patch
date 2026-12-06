@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Alastair D'Silva <alastair@d-silva.org>
+Date: Mon, 30 Nov 2026 12:16:17 +1100
+Subject: [PATCH] usb: ehci-platform: Increase EHCI_MAX_CLKS to 5
+
+The Allwinner A733 EHCI controllers require 5 clocks (bus EHCI, bus
+OHCI, OHCI module, AHB USB SYS, and MBUS MSI-Lite2).
+
+Increase EHCI_MAX_CLKS from 4 to 5 so ehci-platform enables all five
+clocks.
+
+Signed-off-by: Alastair D'Silva <alastair@d-silva.org>
+---
+ drivers/usb/host/ehci-platform.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+--- a/drivers/usb/host/ehci-platform.c
++++ b/drivers/usb/host/ehci-platform.c
+@@ -39,7 +39,7 @@
+ #include "ehci.h"
+ 
+ #define DRIVER_DESC "EHCI generic platform driver"
+-#define EHCI_MAX_CLKS 4
++#define EHCI_MAX_CLKS 5
+ #define hcd_to_ehci_priv(h) ((struct ehci_platform_priv *)hcd_to_ehci(h)->priv)
+ 
+ #define BCM_USB_FIFO_THRESHOLD	0x00800040
