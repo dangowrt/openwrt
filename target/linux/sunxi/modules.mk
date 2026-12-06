@@ -114,21 +114,21 @@ endef
 
 $(eval $(call KernelPackage,phy-sun60i-combophy))
 
-define KernelPackage/phy-sun60i-usb3-hs
+define KernelPackage/phy-sun60i-u2phy
   SUBMENU:=$(OTHER_MENU)
-  TITLE:=Allwinner A733 USB 3.1 High-Speed PHY support
+  TITLE:=Allwinner A733 USB 2.0 PHY support
   DEPENDS:=@TARGET_sunxi_cortexa53
-  KCONFIG:=CONFIG_PHY_SUN60I_USB3_HS
-  FILES:=$(LINUX_DIR)/drivers/phy/allwinner/phy-sun60i-usb3-hs.ko
-  AUTOLOAD:=$(call AutoProbe,phy-sun60i-usb3-hs)
+  KCONFIG:=CONFIG_PHY_SUN60I_U2PHY
+  FILES:=$(LINUX_DIR)/drivers/phy/allwinner/phy-sun60i-u2phy.ko
+  AUTOLOAD:=$(call AutoProbe,phy-sun60i-u2phy)
 endef
 
-define KernelPackage/phy-sun60i-usb3-hs/description
+define KernelPackage/phy-sun60i-u2phy/description
   High-Speed transceiver of the USB 3.1 controller in the Allwinner
   A733.
 endef
 
-$(eval $(call KernelPackage,phy-sun60i-usb3-hs))
+$(eval $(call KernelPackage,phy-sun60i-u2phy))
 
 define KernelPackage/pcie-sunxi
   SUBMENU:=$(OTHER_MENU)
