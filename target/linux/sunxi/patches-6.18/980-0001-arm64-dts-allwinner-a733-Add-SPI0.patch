@@ -55,5 +55,5 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 +		};
 +
  		syscon: syscon@3000000 {
- 			compatible = "allwinner,sun60i-a733-system-controller",
- 				     "syscon";
+ 			compatible = "allwinner,sun60i-a733-system-control";
+ 			reg = <0x03000000 0x1000>;
