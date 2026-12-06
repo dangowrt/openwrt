@@ -1,0 +1,79 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Alastair D'Silva <alastair@d-silva.org>
+Date: Mon, 30 Nov 2026 12:16:16 +1100
+Subject: [PATCH] dt-bindings: usb: generic-{ehci,ohci}: Add Allwinner A733
+
+Add the Allwinner A733 EHCI and OHCI compatible strings to the generic
+EHCI and OHCI bindings.
+
+The A733 EHCI controller requires 5 clocks (bus EHCI, bus OHCI, OHCI
+module, AHB USB SYS, and MBUS MSI-Lite2) and the OHCI controller
+requires 4 clocks. Constrain the clock counts for the A733 compatibles.
+
+Signed-off-by: Alastair D'Silva <alastair@d-silva.org>
+---
+ .../devicetree/bindings/usb/generic-ehci.yaml   | 17 ++++++++++++++++-
+ .../devicetree/bindings/usb/generic-ohci.yaml   |  5 ++++-
+ 2 files changed, 20 insertions(+), 2 deletions(-)
+
+--- a/Documentation/devicetree/bindings/usb/generic-ehci.yaml
++++ b/Documentation/devicetree/bindings/usb/generic-ehci.yaml
+@@ -21,6 +21,20 @@ allOf:
+       properties:
+         reg:
+           maxItems: 1
++  - if:
++      properties:
++        compatible:
++          contains:
++            const: allwinner,sun60i-a733-ehci
++    then:
++      properties:
++        clocks:
++          minItems: 5
++    else:
++      properties:
++        clocks:
++          minItems: 1
++          maxItems: 4
+ 
+ properties:
+   compatible:
+@@ -34,6 +48,7 @@ properties:
+               - allwinner,sun50i-h616-ehci
+               - allwinner,sun55i-a523-ehci
+               - allwinner,sun5i-a13-ehci
++              - allwinner,sun60i-a733-ehci
+               - allwinner,sun6i-a31-ehci
+               - allwinner,sun7i-a20-ehci
+               - allwinner,sun8i-a23-ehci
+@@ -101,7 +116,7 @@ properties:
+ 
+   clocks:
+     minItems: 1
+-    maxItems: 4
++    maxItems: 5
+     description: |
+       In case the Renesas R-Car Gen3 SoCs:
+         - if a host only channel: first clock should be host.
+--- a/Documentation/devicetree/bindings/usb/generic-ohci.yaml
++++ b/Documentation/devicetree/bindings/usb/generic-ohci.yaml
+@@ -21,6 +21,7 @@ properties:
+               - allwinner,sun50i-h616-ohci
+               - allwinner,sun55i-a523-ohci
+               - allwinner,sun5i-a13-ohci
++              - allwinner,sun60i-a733-ohci
+               - allwinner,sun6i-a31-ohci
+               - allwinner,sun7i-a20-ohci
+               - allwinner,sun8i-a23-ohci
+@@ -155,7 +156,9 @@ allOf:
+       properties:
+         compatible:
+           contains:
+-            const: rockchip,rk3588-ohci
++            enum:
++              - allwinner,sun60i-a733-ohci
++              - rockchip,rk3588-ohci
+     then:
+       properties:
+         clocks:
