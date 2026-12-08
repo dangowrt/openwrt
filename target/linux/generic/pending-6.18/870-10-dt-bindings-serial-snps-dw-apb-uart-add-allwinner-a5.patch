@@ -1,0 +1,31 @@
+From 6a98d19c7655d7a50ec44a7cade4c07733c6fb3c Mon Sep 17 00:00:00 2001
+From: James Hilliard <james.hilliard1@gmail.com>
+Date: Fri, 4 Dec 2026 03:28:54 -0700
+Subject: dt-bindings: serial: snps-dw-apb-uart: add Allwinner A523
+
+The A523 UART integration has different FIFO depths across its controllers
+and reports each controller's depth in the FIFO Clock Control register.
+The receive thresholds follow the standard DesignWare FIFO-relative
+mapping, while the optional-register layout differs from the generic
+DesignWare integration.
+
+Add a compatible for this integration, also used by A527 and T527, with
+snps,dw-apb-uart as a fallback.
+
+Acked-by: Krzysztof Kozlowski <krzysztof.kozlowski@oss.qualcomm.com>
+Signed-off-by: James Hilliard <james.hilliard1@gmail.com>
+Link: https://patch.msgid.link/20261204-submit-h616-uart-fifo-v1-v10-9-1a9fb4f79635@gmail.com
+---
+ Documentation/devicetree/bindings/serial/snps-dw-apb-uart.yaml | 1 +
+ 1 file changed, 1 insertion(+)
+
+--- a/Documentation/devicetree/bindings/serial/snps-dw-apb-uart.yaml
++++ b/Documentation/devicetree/bindings/serial/snps-dw-apb-uart.yaml
+@@ -52,6 +52,7 @@ properties:
+       - items:
+           - enum:
+               - allwinner,sun50i-h616-uart
++              - allwinner,sun55i-a523-uart
+               - brcm,bcm11351-dw-apb-uart
+               - brcm,bcm21664-dw-apb-uart
+               - rockchip,px30-uart

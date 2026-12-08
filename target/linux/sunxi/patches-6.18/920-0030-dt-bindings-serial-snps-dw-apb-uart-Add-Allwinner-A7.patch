@@ -1,7 +1,7 @@
-From 80b8f6af8911c03a6e5f2b2649c74b36d0d70cf7 Mon Sep 17 00:00:00 2001
+From 097d0a55cb239cb471570277099fe25cb687f31f Mon Sep 17 00:00:00 2001
 From: Vinicius Pedrosa <vinicius.eduardo.pedrosa@gmail.com>
 Date: Mon, 19 Oct 2026 17:06:12 -0300
-Subject: [PATCH] dt-bindings: serial: snps-dw-apb-uart: Add Allwinner A733
+Subject: dt-bindings: serial: snps-dw-apb-uart: Add Allwinner A733
 
 The Allwinner A733 UART is a DesignWare APB UART, but it needs
 SoC-specific handling so the driver can avoid stopping its clock during
@@ -12,16 +12,17 @@ fallback.
 
 Signed-off-by: Vinicius Pedrosa <vinicius.eduardo.pedrosa@gmail.com>
 Acked-by: Conor Dooley <conor.dooley@microchip.com>
+Link: https://patch.msgid.link/09f3a181436e6f19317224e583c2fdaa787797d7.1792439398.git.vinicius.eduardo.pedrosa@gmail.com
 ---
  Documentation/devicetree/bindings/serial/snps-dw-apb-uart.yaml | 1 +
  1 file changed, 1 insertion(+)
 
 --- a/Documentation/devicetree/bindings/serial/snps-dw-apb-uart.yaml
 +++ b/Documentation/devicetree/bindings/serial/snps-dw-apb-uart.yaml
-@@ -51,6 +51,7 @@ properties:
-           - const: renesas,rzn1-uart
-       - items:
+@@ -53,6 +53,7 @@ properties:
            - enum:
+               - allwinner,sun50i-h616-uart
+               - allwinner,sun55i-a523-uart
 +              - allwinner,sun60i-a733-uart
                - brcm,bcm11351-dw-apb-uart
                - brcm,bcm21664-dw-apb-uart
