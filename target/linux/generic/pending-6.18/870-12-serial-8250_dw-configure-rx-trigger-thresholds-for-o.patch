@@ -1,0 +1,61 @@
+From 58e52174ba2d2c001069401e7ccadae98bead517 Mon Sep 17 00:00:00 2001
+From: James Hilliard <james.hilliard1@gmail.com>
+Date: Fri, 4 Dec 2026 03:28:56 -0700
+Subject: serial: 8250_dw: configure RX trigger thresholds for Octeon
+
+Octeon uses the DesignWare receive-trigger mapping with a 64-byte FIFO,
+giving thresholds of 1, 16, 32 and 62 bytes. Its setup bypasses
+dw8250_setup_port(), so it does not install the common trigger callbacks.
+PORT_OCTEON also has no static trigger table, so rx_trig_bytes is not
+exposed.
+
+Supply the fixed depth from platform data when firmware has not provided
+one and initialize the common trigger table before port registration.
+This makes rx_trig_bytes available while preserving the Octeon port type
+and register accessors.
+
+Select DMA before filling in the default depth, as before when the 8250
+core supplied that default during registration. Thus the new trigger
+setup preserves which ports attach DMA and their existing burst sizes.
+
+Signed-off-by: James Hilliard <james.hilliard1@gmail.com>
+Link: https://patch.msgid.link/20261204-submit-h616-uart-fifo-v1-v10-11-1a9fb4f79635@gmail.com
+---
+ drivers/tty/serial/8250/8250_dw.c | 18 +++++++++++++++++-
+ 1 file changed, 17 insertions(+), 1 deletion(-)
+
+--- a/drivers/tty/serial/8250/8250_dw.c
++++ b/drivers/tty/serial/8250/8250_dw.c
+@@ -713,6 +713,21 @@ static int dw8250_setup(struct uart_port
+ 	return dw8250_setup_dma(p);
+ }
+ 
++static int dw8250_octeon_setup(struct uart_port *p)
++{
++	struct dw8250_data *data = to_dw8250_data(p->private_data);
++	int ret;
++
++	/* Preserve DMA selection before supplying the fixed FIFO depth */
++	ret = dw8250_setup_dma(p);
++	if (ret)
++		return ret;
++
++	p->fifosize = p->fifosize ?: data->pdata->fifo_size;
++
++	return dw8250_setup_rxtrig(p);
++}
++
+ static int dw8250_sunxi_setup(struct uart_port *p)
+ {
+ 	struct dw8250_data *data = to_dw8250_data(p->private_data);
+@@ -1005,8 +1020,9 @@ static const struct dw8250_platform_data
+ 
+ static const struct dw8250_platform_data dw8250_octeon_3860_data = {
+ 	.usr_reg = OCTEON_UART_USR,
++	.fifo_size = 64,
+ 	.quirks = DW_UART_QUIRK_OCTEON,
+-	.setup = dw8250_setup_dma,
++	.setup = dw8250_octeon_setup,
+ };
+ 
+ static const struct dw8250_platform_data dw8250_armada_38x_data = {
