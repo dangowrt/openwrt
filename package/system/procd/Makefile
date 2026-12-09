@@ -25,8 +25,8 @@ PKG_MAINTAINER:=John Crispin <john@phrozen.org>
 PKG_BUILD_FLAGS:=lto
 PKG_ASLR_PIE_REGULAR:=1
 PKG_CONFIG_DEPENDS:= \
-	CONFIG_TARGET_INIT_PATH CONFIG_KERNEL_SECCOMP CONFIG_PROCD_SHOW_BOOT \
-	CONFIG_KERNEL_NAMESPACES CONFIG_PACKAGE_procd-ujail CONFIG_PACKAGE_procd-seccomp
+	CONFIG_TARGET_INIT_PATH CONFIG_PROCD_SHOW_BOOT CONFIG_USE_SECCOMP \
+	CONFIG_PACKAGE_procd-ujail CONFIG_PACKAGE_procd-seccomp-helpers
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
@@ -72,8 +72,15 @@ endef
 define Package/procd-seccomp
   SECTION:=base
   CATEGORY:=Base system
-  DEPENDS:=@USE_SECCOMP +ucode +ucode-mod-fs
+  DEPENDS:=@USE_SECCOMP +procd-ujail +procd-seccomp-helpers
   TITLE:=OpenWrt process seccomp helper + trace2seccomp
+endef
+
+define Package/procd-seccomp-helpers
+  SECTION:=base
+  CATEGORY:=Base system
+  DEPENDS:=@USE_SECCOMP +procd-ujail +ucode +ucode-mod-fs
+  TITLE:=OpenWrt seccomp profile generation helpers (trace2seccomp)
 endef
 
 define Package/uxc
@@ -108,8 +115,9 @@ ifdef CONFIG_PACKAGE_procd-ujail
   CMAKE_OPTIONS += -DJAIL_SUPPORT=1
 endif
 
-SECCOMP=$(if $(CONFIG_PACKAGE_procd-seccomp),1,0)
-CMAKE_OPTIONS += -DSECCOMP_SUPPORT=$(SECCOMP) -DUTRACE_SUPPORT=$(SECCOMP)
+SECCOMP=$(if $(CONFIG_USE_SECCOMP),1,0)
+CMAKE_OPTIONS += -DSECCOMP_SUPPORT=$(SECCOMP) \
+	-DUTRACE_SUPPORT=$(if $(CONFIG_PACKAGE_procd-seccomp-helpers),1,0)
 
 define Package/procd/install
 	$(INSTALL_DIR) $(1)/sbin $(1)/etc $(1)/etc/hotplug.json.d \
@@ -130,7 +138,7 @@ define Package/procd-ujail/install
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/sbin/ujail $(1)/sbin/
 endef
 
-define Package/procd-seccomp/install
+define Package/procd-seccomp-helpers/install
 	$(INSTALL_DIR) $(1)/sbin
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/sbin/trace2seccomp $(1)/sbin/
 	$(LN) trace2seccomp $(1)/sbin/utrace
@@ -157,4 +165,5 @@ $(eval $(call BuildPackage,procd))
 $(eval $(call BuildPackage,procd-selinux))
 $(eval $(call BuildPackage,procd-ujail))
 $(eval $(call BuildPackage,procd-seccomp))
+$(eval $(call BuildPackage,procd-seccomp-helpers))
 $(eval $(call BuildPackage,uxc))
