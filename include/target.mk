@@ -91,10 +91,9 @@ else
   endif
 endif
 
-# include ujail on systems with enough storage
-ifeq ($(filter small_flash,$(FEATURES)),)
-  DEFAULT_PACKAGES+=procd-ujail
-endif
+# include ujail on all systems; it is needed for seccomp service
+# startup even without kernel namespace support
+DEFAULT_PACKAGES+=procd-ujail
 
 # legacy-sdcard upgrades need partx after writing the full image
 ifneq ($(filter legacy-sdcard,$(FEATURES)),)
