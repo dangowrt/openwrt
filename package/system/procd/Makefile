@@ -64,8 +64,7 @@ endef
 define Package/procd-ujail
   SECTION:=base
   CATEGORY:=Base system
-  DEPENDS:=@KERNEL_NAMESPACES +@KERNEL_UTS_NS +@KERNEL_IPC_NS +@KERNEL_PID_NS \
-	  +libubox +libubus +libuci +libblobmsg-json +libudebug
+  DEPENDS:=+libubox +libubus +libuci +libblobmsg-json +libudebug
   PKGFLAGS+=nonshared
   TITLE:=OpenWrt process jail helper
 endef
