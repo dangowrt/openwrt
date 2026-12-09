@@ -1,0 +1,118 @@
+From 3a883290ccf450aa844505fd77c816232950e497 Mon Sep 17 00:00:00 2001
+From: Daniel Golle <daniel@makrotopia.org>
+Date: Wed, 9 Dec 2026 10:51:59 +0000
+Subject: [PATCH] Bluetooth: Abort system suspend on a remote wakeup event
+
+hci_suspend_dev() configures the controller for remote wakeup from the
+PM_SUSPEND_PREPARE notifier, but the controller only stops talking to
+the host once its transport driver suspends. A remote wakeup event that
+arrives in between, such as an advertising report from a device allowed
+to wake the system, is consumed as normal traffic and recorded as the
+wake reason while the suspend carries on, so the system sleeps through
+the event it was configured to wake on.
+
+Report a system wakeup for every remote wakeup event received while the
+controller is configured for it. freeze_processes() discards wakeups
+reported before it runs, so record the event in hdev->wake_pending and
+report it again from the system suspend callback of the HCI device.
+
+Fixes: 4f40afc6c764 ("Bluetooth: Handle BR/EDR devices during suspend")
+Signed-off-by: Daniel Golle <daniel@makrotopia.org>
+---
+ include/net/bluetooth/hci_core.h |  1 +
+ net/bluetooth/hci_core.c         |  1 +
+ net/bluetooth/hci_event.c        | 15 ++++++++++++---
+ net/bluetooth/hci_sysfs.c        | 19 +++++++++++++++++++
+ 4 files changed, 33 insertions(+), 3 deletions(-)
+
+--- a/include/net/bluetooth/hci_core.h
++++ b/include/net/bluetooth/hci_core.h
+@@ -551,6 +551,7 @@ struct hci_dev {
+ 	u8			wake_reason;
+ 	bdaddr_t		wake_addr;
+ 	u8			wake_addr_type;
++	bool			wake_pending;
+ 
+ 	struct hci_conn_hash	conn_hash;
+ 
+--- a/net/bluetooth/hci_core.c
++++ b/net/bluetooth/hci_core.c
+@@ -2412,6 +2412,7 @@ static void hci_clear_wake_reason(struct
+ 	hdev->wake_reason = 0;
+ 	bacpy(&hdev->wake_addr, BDADDR_ANY);
+ 	hdev->wake_addr_type = 0;
++	hdev->wake_pending = false;
+ 
+ 	hci_dev_unlock(hdev);
+ }
+--- a/net/bluetooth/hci_event.c
++++ b/net/bluetooth/hci_event.c
+@@ -27,6 +27,7 @@
+ 
+ #include <linux/unaligned.h>
+ #include <linux/crypto.h>
++#include <linux/suspend.h>
+ #include <crypto/algapi.h>
+ 
+ #include <net/bluetooth/bluetooth.h>
+@@ -7560,10 +7561,18 @@ static void hci_store_wake_reason(struct
+ {
+ 	lockdep_assert_held(&hdev->lock);
+ 
+-	/* If we are currently suspended and this is the first BT event seen,
+-	 * save the wake reason associated with the event.
++	if (!hdev->suspended)
++		return;
++
++	if (bdaddr && hdev->suspend_state == BT_SUSPEND_CONFIGURE_WAKE) {
++		hdev->wake_pending = true;
++		pm_system_wakeup();
++	}
++
++	/* If this is the first BT event seen while suspended, save the wake
++	 * reason associated with the event.
+ 	 */
+-	if (!hdev->suspended || hdev->wake_reason)
++	if (hdev->wake_reason)
+ 		return;
+ 
+ 	if (!bdaddr) {
+--- a/net/bluetooth/hci_sysfs.c
++++ b/net/bluetooth/hci_sysfs.c
+@@ -2,6 +2,7 @@
+ /* Bluetooth HCI driver model support. */
+ 
+ #include <linux/module.h>
++#include <linux/suspend.h>
+ 
+ #include <net/bluetooth/bluetooth.h>
+ #include <net/bluetooth/hci_core.h>
+@@ -123,10 +124,28 @@ static struct attribute *bt_host_attrs[]
+ };
+ ATTRIBUTE_GROUPS(bt_host);
+ 
++static int bt_host_suspend(struct device *dev)
++{
++	struct hci_dev *hdev = to_hci_dev(dev);
++
++	/* freeze_processes() discards wakeups reported before it ran */
++	hci_dev_lock(hdev);
++	if (hdev->suspended && hdev->wake_pending)
++		pm_system_wakeup();
++	hci_dev_unlock(hdev);
++
++	return 0;
++}
++
++static const struct dev_pm_ops bt_host_pm_ops = {
++	.suspend = pm_sleep_ptr(bt_host_suspend),
++};
++
+ static const struct device_type bt_host = {
+ 	.name    = "host",
+ 	.release = bt_host_release,
+ 	.groups = bt_host_groups,
++	.pm = pm_ptr(&bt_host_pm_ops),
+ };
+ 
+ void hci_init_sysfs(struct hci_dev *hdev)
