@@ -26,7 +26,7 @@ PKG_BUILD_FLAGS:=lto
 PKG_ASLR_PIE_REGULAR:=1
 PKG_CONFIG_DEPENDS:= \
 	CONFIG_TARGET_INIT_PATH CONFIG_PROCD_SHOW_BOOT CONFIG_USE_SECCOMP \
-	CONFIG_PACKAGE_procd-ujail CONFIG_PACKAGE_procd-seccomp-helpers
+	CONFIG_PACKAGE_procd-ujail CONFIG_PACKAGE_procd-seccomp
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
@@ -72,15 +72,15 @@ endef
 define Package/procd-seccomp
   SECTION:=base
   CATEGORY:=Base system
-  DEPENDS:=@USE_SECCOMP +procd-ujail +procd-seccomp-helpers
+  DEPENDS:=@USE_SECCOMP +procd-ujail +ucode +ucode-mod-fs
   TITLE:=OpenWrt process seccomp helper + trace2seccomp
 endef
 
 define Package/procd-seccomp-helpers
   SECTION:=base
   CATEGORY:=Base system
-  DEPENDS:=@USE_SECCOMP +procd-ujail +ucode +ucode-mod-fs
-  TITLE:=OpenWrt seccomp profile generation helpers (trace2seccomp)
+  DEPENDS:=@USE_SECCOMP +procd-seccomp
+  TITLE:=OpenWrt seccomp helpers (ujail + trace2seccomp metapackage)
 endef
 
 define Package/uxc
@@ -117,7 +117,7 @@ endif
 
 SECCOMP=$(if $(CONFIG_USE_SECCOMP),1,0)
 CMAKE_OPTIONS += -DSECCOMP_SUPPORT=$(SECCOMP) \
-	-DUTRACE_SUPPORT=$(if $(CONFIG_PACKAGE_procd-seccomp-helpers),1,0)
+	-DUTRACE_SUPPORT=$(if $(CONFIG_PACKAGE_procd-seccomp),1,0)
 
 define Package/procd/install
 	$(INSTALL_DIR) $(1)/sbin $(1)/etc $(1)/etc/hotplug.json.d \
@@ -138,11 +138,18 @@ define Package/procd-ujail/install
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/sbin/ujail $(1)/sbin/
 endef
 
-define Package/procd-seccomp-helpers/install
+define Package/procd-seccomp/install
 	$(INSTALL_DIR) $(1)/sbin
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/sbin/trace2seccomp $(1)/sbin/
 	$(LN) trace2seccomp $(1)/sbin/utrace
 	$(LN) trace2seccomp $(1)/sbin/seccomp-trace
+endef
+
+# payload-free metapackage: nothing to install. The no-op keeps the section
+# non-empty so the build system packs and installs the package; an empty
+# define is treated as undefined by make >= 4.4 and the package is skipped
+define Package/procd-seccomp-helpers/install
+	true
 endef
 
 define Package/uxc/conffiles
