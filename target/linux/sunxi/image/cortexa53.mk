@@ -204,9 +204,10 @@ TARGET_DEVICES += xunlong_orangepi-zero2w
 define Device/xunlong_orangepi-4-pro
   DEVICE_VENDOR := Xunlong
   DEVICE_MODEL := Orange Pi 4 Pro
-  DEVICE_PACKAGES := kmod-pcie-sunxi kmod-phy-sun60i-combophy \
+  DEVICE_PACKAGES := aic8800d80-firmware kmod-aic8800-sdio-uartbt \
+	kmod-btaic kmod-pcie-sunxi kmod-phy-sun60i-combophy \
 	kmod-phy-sun60i-u2phy kmod-rtc-hym8563 kmod-usb3 \
-	kmod-usb-dwc3-generic-plat
+	kmod-usb-dwc3-generic-plat wpad-basic-mbedtls
   $(Device/sun60i-a733)
 endef
 TARGET_DEVICES += xunlong_orangepi-4-pro
