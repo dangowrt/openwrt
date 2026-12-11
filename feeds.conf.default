@@ -1,8 +1,8 @@
-src-git packages https://git.openwrt.org/feed/packages.git
+src-git packages https://github.com/dangowrt/packages.git^47f4db444512c74357b65ee98be6d190ca0794b0
 src-git luci https://git.openwrt.org/project/luci.git
 src-git routing https://git.openwrt.org/feed/routing.git
 src-git telephony https://git.openwrt.org/feed/telephony.git
-src-git video https://github.com/openwrt/video.git
+src-git video https://github.com/dangowrt/video.git^2e91cd44822dbf2dd2304a37afeb3e6538d972ae
 #src-git targets https://github.com/openwrt/targets.git
 #src-git oldpackages http://git.openwrt.org/packages.git
 #src-link custom /usr/src/openwrt/custom-feed
