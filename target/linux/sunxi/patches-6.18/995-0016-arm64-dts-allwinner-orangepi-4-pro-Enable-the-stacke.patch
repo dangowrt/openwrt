@@ -17,7 +17,7 @@ controller.
 
 --- a/arch/arm64/boot/dts/allwinner/sun60i-a733-orangepi-4-pro.dts
 +++ b/arch/arm64/boot/dts/allwinner/sun60i-a733-orangepi-4-pro.dts
-@@ -68,6 +68,16 @@
+@@ -74,6 +74,16 @@
  		vin-supply = <&reg_vcc5v>;
  	};
  
@@ -34,7 +34,7 @@ controller.
  	sound {
  		compatible = "simple-audio-card";
  		simple-audio-card,name = "ES8388";
-@@ -135,6 +145,10 @@
+@@ -141,6 +151,10 @@
  	};
  };
  
@@ -45,7 +45,7 @@ controller.
  &combophy1 {
  	status = "okay";
  };
-@@ -143,6 +157,12 @@
+@@ -181,6 +195,12 @@
  	status = "okay";
  };
  
@@ -58,7 +58,7 @@ controller.
  &ehci0 {
  	status = "okay";
  };
-@@ -480,6 +500,10 @@
+@@ -598,6 +618,10 @@
  	};
  };
  
@@ -69,7 +69,7 @@ controller.
  &uart0 {
  	pinctrl-names = "default";
  	pinctrl-0 = <&uart0_pb_pins>;
-@@ -494,5 +518,6 @@
+@@ -612,5 +636,6 @@
  };
  
  &usbphy {

@@ -23,7 +23,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 
 --- a/arch/arm64/boot/dts/allwinner/sun60i-a733-orangepi-4-pro.dts
 +++ b/arch/arm64/boot/dts/allwinner/sun60i-a733-orangepi-4-pro.dts
-@@ -231,7 +231,8 @@
+@@ -269,7 +269,8 @@
  
  &mdio0 {
  	ext_rgmii_phy: ethernet-phy@1 {

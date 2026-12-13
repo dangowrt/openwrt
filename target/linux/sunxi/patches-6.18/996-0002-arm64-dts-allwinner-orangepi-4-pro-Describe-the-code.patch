@@ -18,7 +18,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 
 --- a/arch/arm64/boot/dts/allwinner/sun60i-a733-orangepi-4-pro.dts
 +++ b/arch/arm64/boot/dts/allwinner/sun60i-a733-orangepi-4-pro.dts
-@@ -80,7 +80,7 @@
+@@ -86,7 +86,7 @@
  
  	sound {
  		compatible = "simple-audio-card";
@@ -27,7 +27,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  		simple-audio-card,format = "i2s";
  		simple-audio-card,bitclock-master = <&sound_cpu>;
  		simple-audio-card,frame-master = <&sound_cpu>;
-@@ -93,23 +93,21 @@
+@@ -99,23 +99,21 @@
  			"Microphone", "Onboard Microphone",
  			"Speaker", "Speaker";
  		simple-audio-card,routing =
@@ -58,7 +58,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  		};
  	};
  
-@@ -212,16 +210,15 @@
+@@ -250,16 +248,15 @@
  	pinctrl-0 = <&i2c7_pj_pins>;
  	status = "okay";
  
