@@ -1,6 +1,6 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From a432b0e47a6e02ddd7f490509413f1db9d6cd80f Mon Sep 17 00:00:00 2001
 From: Alastair D'Silva <alastair@d-silva.org>
-Date: Mon, 30 Nov 2026 12:16:19 +1100
+Date: Sun, 13 Dec 2026 12:31:23 +1100
 Subject: [PATCH] arm64: dts: allwinner: sun60i-a733: Add USB 2.0 host nodes
 
 Add the usbphy, ehci0, ohci0, ehci1, and ohci1 nodes for the Allwinner
@@ -8,12 +8,12 @@ A733 SoC.
 
 Signed-off-by: Alastair D'Silva <alastair@d-silva.org>
 ---
- .../arm64/boot/dts/allwinner/sun60i-a733.dtsi | 86 +++++++++++++++++++
- 1 file changed, 86 insertions(+)
+ .../arm64/boot/dts/allwinner/sun60i-a733.dtsi | 82 +++++++++++++++++++
+ 1 file changed, 82 insertions(+)
 
 --- a/arch/arm64/boot/dts/allwinner/sun60i-a733.dtsi
 +++ b/arch/arm64/boot/dts/allwinner/sun60i-a733.dtsi
-@@ -625,6 +625,92 @@
+@@ -625,6 +625,88 @@
  			status = "disabled";
  		};
  
@@ -40,8 +40,7 @@ Signed-off-by: Alastair D'Silva <alastair@d-silva.org>
 +		};
 +
 +		ehci0: usb@4101000 {
-+			compatible = "allwinner,sun60i-a733-ehci",
-+				     "generic-ehci";
++			compatible = "allwinner,sun60i-a733-ehci";
 +			reg = <0x04101000 0x100>;
 +			interrupts = <GIC_SPI 157 IRQ_TYPE_LEVEL_HIGH 0>;
 +			clocks = <&ccu CLK_AHB_USB_SYS>,
@@ -57,8 +56,7 @@ Signed-off-by: Alastair D'Silva <alastair@d-silva.org>
 +		};
 +
 +		ohci0: usb@4101400 {
-+			compatible = "allwinner,sun60i-a733-ohci",
-+				     "generic-ohci";
++			compatible = "allwinner,sun60i-a733-ohci";
 +			reg = <0x04101400 0x100>;
 +			interrupts = <GIC_SPI 158 IRQ_TYPE_LEVEL_HIGH 0>;
 +			clocks = <&ccu CLK_AHB_USB_SYS>,
@@ -72,8 +70,7 @@ Signed-off-by: Alastair D'Silva <alastair@d-silva.org>
 +		};
 +
 +		ehci1: usb@4200000 {
-+			compatible = "allwinner,sun60i-a733-ehci",
-+				     "generic-ehci";
++			compatible = "allwinner,sun60i-a733-ehci";
 +			reg = <0x04200000 0x100>;
 +			interrupts = <GIC_SPI 159 IRQ_TYPE_LEVEL_HIGH 0>;
 +			clocks = <&ccu CLK_AHB_USB_SYS>,
@@ -89,8 +86,7 @@ Signed-off-by: Alastair D'Silva <alastair@d-silva.org>
 +		};
 +
 +		ohci1: usb@4200400 {
-+			compatible = "allwinner,sun60i-a733-ohci",
-+				     "generic-ohci";
++			compatible = "allwinner,sun60i-a733-ohci";
 +			reg = <0x04200400 0x100>;
 +			interrupts = <GIC_SPI 160 IRQ_TYPE_LEVEL_HIGH 0>;
 +			clocks = <&ccu CLK_AHB_USB_SYS>,
