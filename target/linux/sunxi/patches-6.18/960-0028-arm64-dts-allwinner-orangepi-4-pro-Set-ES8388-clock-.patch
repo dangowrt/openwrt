@@ -16,7 +16,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 
 --- a/arch/arm64/boot/dts/allwinner/sun60i-a733-orangepi-4-pro.dts
 +++ b/arch/arm64/boot/dts/allwinner/sun60i-a733-orangepi-4-pro.dts
-@@ -189,6 +189,8 @@
+@@ -227,6 +227,8 @@
  		compatible = "everest,es8388", "everest,es8328";
  		reg = <0x10>;
  		clocks = <&ccu CLK_I2SPCM4>;

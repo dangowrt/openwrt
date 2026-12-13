@@ -1,4 +1,4 @@
-From 5da18c5b31c3e5ea1309a20abc691cec862ce58f Mon Sep 17 00:00:00 2001
+From c24666dc5d9356b0fe9abc6c061b85b5bdf4695c Mon Sep 17 00:00:00 2001
 From: Daniel Golle <daniel@makrotopia.org>
 Date: Thu, 26 Nov 2026 03:04:01 +0000
 Subject: [PATCH] arm64: dts: allwinner: orangepi-4-pro: Enable SDIO Wi-Fi
@@ -6,20 +6,19 @@ Subject: [PATCH] arm64: dts: allwinner: orangepi-4-pro: Enable SDIO Wi-Fi
 The wireless module U4 on the WIFI/BT-SDIO sheet of the V1.3.2
 schematic sits on MMC1 with a four bit bus on PG0 to PG5. Its VBAT is
 VCC-WIFI, fed by DCDC1 at 3.3 V, and its WL_REG_ON input is driven
-from PM1. Bank PG is powered from BLDO5 at 1.8 V, a regulator the PMIC
-table lacks so far, and the module I/O rail VCCIO-WIFI hangs on the
-always-on BLDO2 at the same voltage. Add BLDO5, name it as the supply
-of bank PG and as the signalling supply of MMC1, and describe the
-enable line as a simple power sequence.
+from PM1. Bank PG is powered from BLDO5 at 1.8 V and the module I/O
+rail VCCIO-WIFI hangs on the always-on BLDO2 at the same voltage. Name
+BLDO5 as the supply of bank PG and as the signalling supply of MMC1,
+and describe the enable line as a simple power sequence.
 
 Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 ---
- .../allwinner/sun60i-a733-orangepi-4-pro.dts  | 21 +++++++++++++++++++
- 1 file changed, 21 insertions(+)
+ .../allwinner/sun60i-a733-orangepi-4-pro.dts  | 20 ++++++++++++++++---
+ 1 file changed, 17 insertions(+), 3 deletions(-)
 
 --- a/arch/arm64/boot/dts/allwinner/sun60i-a733-orangepi-4-pro.dts
 +++ b/arch/arm64/boot/dts/allwinner/sun60i-a733-orangepi-4-pro.dts
-@@ -51,6 +51,11 @@
+@@ -57,6 +57,11 @@
  		enable-active-high;
  		vin-supply = <&reg_vcc5v>;
  	};
@@ -31,7 +30,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  };
  
  &combophy1 {
-@@ -105,6 +110,15 @@
+@@ -144,6 +149,15 @@
  	status = "okay";
  };
  
@@ -47,24 +46,23 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  &ohci0 {
  	status = "okay";
  };
-@@ -123,6 +137,7 @@
+@@ -164,7 +178,7 @@
  	vcc-pd-supply = <&reg_bldo2>;
  	vcc-pe-supply = <&reg_bldo1>;
- 	vcc-pf-supply = <&reg_swout2>;
+ 	vcc-pf-supply = <&reg_swout2>;	/* via VCC-IO */
+-	vcc-pg-supply = <&reg_dcdc1>;
 +	vcc-pg-supply = <&reg_bldo5>;
- 	vcc-ph-supply = <&reg_swout2>;
+ 	vcc-ph-supply = <&reg_swout2>;	/* via VCC-IO */
  	vcc-pj-supply = <&reg_bldo2>;
  	vcc-pk-supply = <&reg_bldo1>;
-@@ -238,6 +253,12 @@
- 				regulator-always-on;
+@@ -233,8 +247,8 @@
+ 				regulator-max-microvolt = <1800000>;
  			};
  
+-			bldo5 {
+-				regulator-name = "vcc18-audio";
 +			reg_bldo5: bldo5 {
 +				regulator-name = "vcc-pg";
-+				regulator-min-microvolt = <1800000>;
-+				regulator-max-microvolt = <1800000>;
-+			};
-+
- 			reg_cldo1: cldo1 {
- 				regulator-name = "vdd18-lpddr";
  				regulator-min-microvolt = <1800000>;
+ 				regulator-max-microvolt = <1800000>;
+ 			};

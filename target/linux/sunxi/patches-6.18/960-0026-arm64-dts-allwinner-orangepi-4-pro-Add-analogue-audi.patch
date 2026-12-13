@@ -19,7 +19,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 
 --- a/arch/arm64/boot/dts/allwinner/sun60i-a733-orangepi-4-pro.dts
 +++ b/arch/arm64/boot/dts/allwinner/sun60i-a733-orangepi-4-pro.dts
-@@ -63,6 +63,41 @@
+@@ -69,6 +69,41 @@
  		vin-supply = <&reg_vcc5v>;
  	};
  
@@ -61,7 +61,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	sound-hdmi {
  		compatible = "simple-audio-card";
  		simple-audio-card,format = "i2s";
-@@ -80,6 +115,13 @@
+@@ -86,6 +121,13 @@
  		};
  	};
  
@@ -75,7 +75,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	wifi_pwrseq: wifi-pwrseq {
  		compatible = "mmc-pwrseq-simple";
  		reset-gpios = <&r_pio 1 1 GPIO_ACTIVE_LOW>; /* PM1 */
-@@ -155,6 +197,12 @@
+@@ -193,6 +235,12 @@
  	};
  };
  

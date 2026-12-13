@@ -16,7 +16,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 
 --- a/arch/arm64/boot/dts/allwinner/sun60i-a733-orangepi-4-pro.dts
 +++ b/arch/arm64/boot/dts/allwinner/sun60i-a733-orangepi-4-pro.dts
-@@ -81,11 +81,9 @@
+@@ -119,11 +119,9 @@
  &gmac0 {
  	assigned-clocks = <&ccu CLK_GMAC0_PHY>;
  	assigned-clock-rates = <25000000>;

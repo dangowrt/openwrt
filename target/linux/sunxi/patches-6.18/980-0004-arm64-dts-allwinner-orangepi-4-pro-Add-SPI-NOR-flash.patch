@@ -14,8 +14,8 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 
 --- a/arch/arm64/boot/dts/allwinner/sun60i-a733-orangepi-4-pro.dts
 +++ b/arch/arm64/boot/dts/allwinner/sun60i-a733-orangepi-4-pro.dts
-@@ -437,6 +437,19 @@
- 	vcc-pm-supply = <&reg_cldo1>;
+@@ -568,6 +568,19 @@
+ 	clock-names = "bus", "hosc", "ahb", "ext-osc32k";
  };
  
 +&spi0 {
