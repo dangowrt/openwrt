@@ -1,6 +1,6 @@
-From 8d261392574dea5b9060a0907e03538c4a9716f6 Mon Sep 17 00:00:00 2001
+From c91d61f68440579b3cf7d802e939217c336ac938 Mon Sep 17 00:00:00 2001
 From: Pablo Mazzini <pmazzini@gmail.com>
-Date: Thu, 10 Dec 2026 15:29:24 +0000
+Date: Thu, 10 Dec 2026 18:26:17 +0000
 Subject: [PATCH] pinctrl: sunxi: dt: number the IRQ banks from the first one
  that has IRQs
 
@@ -25,6 +25,7 @@ Reviewed-by: Alastair D'Silva <alastair@d-silva.org>
 Tested-by: Alastair D'Silva <alastair@d-silva.org> # OrangePi 4 Pro
 Reviewed-by: Andre Przywara <andre.przywara@arm.com>
 Tested-by: Andre Przywara <andre.przywara@arm.com>
+Signed-off-by: Linus Walleij <linusw@kernel.org>
 ---
  drivers/pinctrl/sunxi/pinctrl-sun55i-a523.c | 6 +++++-
  drivers/pinctrl/sunxi/pinctrl-sun60i-a733.c | 6 +++++-
